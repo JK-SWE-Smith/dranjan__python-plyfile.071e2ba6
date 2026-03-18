@@ -681,9 +681,6 @@ class PlyElement(object):
         stream : writeable open file
         byte_order : {'<', '>', '='}
         """
-        for rec in self.data:
-            for prop in self.properties:
-                prop._write_bin(rec[prop.name], stream, byte_order)
 
     @property
     def header(self):
