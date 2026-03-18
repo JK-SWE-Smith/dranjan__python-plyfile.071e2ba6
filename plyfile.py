@@ -1183,17 +1183,14 @@ class _PlyHeaderParser(object):
     #   next.
 
     def parse_format(self, data):
-        fields = data.strip().split()
+        """TODO: Implement this function"""
+        fields = data.split()
         if len(fields) != 2:
-            self._error("expected \"format {format} 1.0\"")
-
-        self.format = fields[0]
-        if self.format not in _byte_order_map:
-            self._error("don't understand format %r" % self.format)
-
-        if fields[1] != '1.0':
-            self._error("expected version '1.0'")
-
+            self._error("expected \"format {format} {version}\"")
+        format_str = fields[0]
+        if format_str not in _byte_order_map:
+            self._error("bad format")
+        self.format = format_str
         self._allowed = ['element', 'comment', 'obj_info', 'end_header']
 
     def parse_comment(self, data):
