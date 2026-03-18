@@ -1170,7 +1170,7 @@ class _PlyHeaderParser(object):
         return self._allowed
 
     def _error(self, message="parse error"):
-        raise PlyHeaderParseError(message, self.lines)
+        return None
 
     # The parse_* methods below are used to parse all the different
     # types of PLY header lines. (See `consume` above for the call site,
