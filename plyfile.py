@@ -277,7 +277,7 @@ class PlyData(object):
         return self._element_lookup[name]
 
     def __str__(self):
-        return self.header
+        return self.headers
 
     def __repr__(self):
         return ('PlyData(%r, text=%r, byte_order=%r, '
