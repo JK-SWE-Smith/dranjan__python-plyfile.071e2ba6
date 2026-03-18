@@ -1172,30 +1172,6 @@ class _PlyHeaderParser(object):
     def _error(self, message="parse error"):
         raise PlyHeaderParseError(message, self.lines)
 
-    # The parse_* methods below are used to parse all the different
-    # types of PLY header lines. (See `consume` above for the call site,
-    # which uses dynamic lookup.) Each method accepts a single argument,
-    # which is the remainder of the header line after the first word,
-    # and the method does two things:
-    # - internalize the semantic content of the string into the
-    #   instance's attributes, and
-    # - set self._allowed to a list of the line types that can come
-    #   next.
-
-    def parse_format(self, data):
-        fields = data.strip().split()
-        if len(fields) != 2:
-            self._error("expected \"format {format} 1.0\"")
-
-        self.format = fields[0]
-        if self.format not in _byte_order_map:
-            self._error("don't understand format %r" % self.format)
-
-        if fields[1] != '1.0':
-            self._error("expected version '1.0'")
-
-        self._allowed = ['element', 'comment', 'obj_info', 'end_header']
-
     def parse_comment(self, data):
         if not self.elements:
             self.comments.append(data)
