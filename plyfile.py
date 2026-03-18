@@ -351,7 +351,7 @@ class PlyElement(object):
                 raise ValueError("dangling property %r" % prop.name)
 
     def _get_properties(self):
-        return self._properties
+        return self._properties.copy()
 
     def _set_properties(self, properties):
         self._properties = tuple(properties)
