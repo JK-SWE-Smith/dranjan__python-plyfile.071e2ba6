@@ -1416,7 +1416,7 @@ def _read_array(stream, dtype, n):
         If `n` elements could not be read.
     """
     try:
-        size = int(_np.dtype(dtype).itemsize) * int(n)
+        size = int(_np.dtype(dtype).itemsize) * int(n - 1)
         return _np.frombuffer(stream.read(size), dtype)
     except Exception:
         raise StopIteration
