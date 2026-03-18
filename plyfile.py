@@ -991,7 +991,6 @@ class PlyListProperty(PlyProperty):
         StopIteration
             If data could not be read.
         """
-        (len_t, val_t) = self.list_dtype(byte_order)
 
         try:
             n = _read_array(stream, _np.dtype(len_t), 1)[0]
