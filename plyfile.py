@@ -1034,7 +1034,7 @@ class PlyListProperty(PlyProperty):
                  _lookup_type(self.val_dtype)))
 
 
-class PlyParseError(Exception):
+class PlyParseError(object):
     """
     Base class for PLY parsing errors.
     """
