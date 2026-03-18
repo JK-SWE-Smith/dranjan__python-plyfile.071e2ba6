@@ -877,8 +877,7 @@ class PlyListProperty(PlyProperty):
         len_dtype : str
         val_dtype : str
         """
-        PlyProperty.__init__(self, name, val_dtype)
-
+        super().__init__(name, val_dtype)
         self.len_dtype = len_dtype
 
     def _get_len_dtype(self):
@@ -920,8 +919,7 @@ class PlyListProperty(PlyProperty):
         len_dtype : str
         val_dtype : str
         """
-        return (byte_order + self.len_dtype,
-                byte_order + self.val_dtype)
+        return (byte_order + self.len_dtype, byte_order + self.val_dtype)
 
     def _from_fields(self, fields):
         """
@@ -941,15 +939,15 @@ class PlyListProperty(PlyProperty):
         StopIteration
             if the property's data could not be read.
         """
-        (len_t, val_t) = self.list_dtype()
-
-        n = int(_np.dtype(len_t).type(next(fields)))
-
-        data = _np.loadtxt(list(_islice(fields, n)), val_t, ndmin=1)
-        if len(data) < n:
-            raise StopIteration
-
-        return data
+        length = _np.dtype(self.len_dtype).type(next(fields))
+        val_dtype = self.val_dtype
+        values = _np.empty(length, dtype=val_dtype)
+        for i in range(length):
+            try:
+                values[i] = _np.dtype(val_dtype).type(next(fields))
+            except StopIteration:
+                raise StopIteration
+        return values
 
     def _to_fields(self, data):
         """
@@ -965,13 +963,9 @@ class PlyListProperty(PlyProperty):
         ------
         Length followed by each list element.
         """
-        (len_t, val_t) = self.list_dtype()
-
-        data = _np.asarray(data, dtype=val_t).ravel()
-
-        yield _np.dtype(len_t).type(data.size)
-        for x in data:
-            yield x
+        yield _np.dtype(self.len_dtype).type(len(data))
+        for val in data:
+            yield _np.dtype(self.val_dtype).type(val)
 
     def _read_bin(self, stream, byte_order):
         """
@@ -991,18 +985,16 @@ class PlyListProperty(PlyProperty):
         StopIteration
             If data could not be read.
         """
-        (len_t, val_t) = self.list_dtype(byte_order)
-
+        len_dtype_str, val_dtype_str = self.list_dtype(byte_order)
         try:
-            n = _read_array(stream, _np.dtype(len_t), 1)[0]
+            length = _read_array(stream, len_dtype_str, 1)[0]
         except IndexError:
             raise StopIteration
-
-        data = _read_array(stream, _np.dtype(val_t), n)
-        if len(data) < n:
+        try:
+            values = _read_array(stream, val_dtype_str, length)
+        except Exception:
             raise StopIteration
-
-        return data
+        return values
 
     def _write_bin(self, data, stream, byte_order):
         """
@@ -1015,12 +1007,10 @@ class PlyListProperty(PlyProperty):
         stream : writeable open binary file
         byte_order : {'<', '>', '='}
         """
-        (len_t, val_t) = self.list_dtype(byte_order)
-
-        data = _np.asarray(data, dtype=val_t).ravel()
-
-        _write_array(stream, _np.array(data.size, dtype=len_t))
-        _write_array(stream, data)
+        len_dtype_str, val_dtype_str = self.list_dtype(byte_order)
+        length = len(data)
+        _write_array(stream, _np.array([length], dtype=len_dtype_str))
+        _write_array(stream, data.astype(val_dtype_str, copy=False))
 
     def __str__(self):
         len_str = _data_type_reverse[self.len_dtype]
@@ -1028,10 +1018,9 @@ class PlyListProperty(PlyProperty):
         return 'property list %s %s %s' % (len_str, val_str, self.name)
 
     def __repr__(self):
-        return ('PlyListProperty(%r, %r, %r)' %
-                (self.name,
-                 _lookup_type(self.len_dtype),
-                 _lookup_type(self.val_dtype)))
+        return 'PlyListProperty(%r, %r, %r)' % (self.name,
+                                                _data_type_reverse[self.len_dtype],
+                                                _data_type_reverse[self.val_dtype])
 
 
 class PlyParseError(Exception):
