@@ -1197,10 +1197,8 @@ class _PlyHeaderParser(object):
         self._allowed = ['element', 'comment', 'obj_info', 'end_header']
 
     def parse_comment(self, data):
-        if not self.elements:
-            self.comments.append(data)
-        else:
-            self.elements[-1][3].append(data)
+        self.comments.append(data)
+        self._allowed = ['element', 'comment', 'obj_info', 'end_header']
 
     def parse_obj_info(self, data):
         self.obj_info.append(data)
