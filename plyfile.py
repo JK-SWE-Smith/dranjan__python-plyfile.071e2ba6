@@ -1232,7 +1232,7 @@ class _PlyHeaderParser(object):
 
             try:
                 properties.append(
-                    PlyListProperty(fields[3], fields[1], fields[2])
+                    PlyListProperty(fields[3], fields[2], fields[1])
                 )
             except ValueError as e:
                 self._error(str(e))
