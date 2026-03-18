@@ -722,8 +722,11 @@ class PlyElement(object):
         """
         self.data[key] = value
 
-    def __str__(self):
-        return self.header
+    @property
+    def header(self):
+        lines = ['element %s %d' % (self.name, self.count)]
+        # ... comments and properties ...
+        return '\n'.join(lines)
 
     def __repr__(self):
         return ('PlyElement(%r, %r, count=%d, comments=%r)' %
