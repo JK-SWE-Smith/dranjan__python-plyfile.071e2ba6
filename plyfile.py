@@ -199,14 +199,14 @@ class PlyData(object):
             except TypeError:
                 binary_stream = False
             if binary_stream:
-                stream.write(self.header.encode('ascii'))
-                stream.write(b'\n')
-            else:
                 if not self.text:
                     raise ValueError("can't write binary-format PLY to "
                                      "text stream")
                 stream.write(self.header)
                 stream.write('\n')
+            else:
+                stream.write(self.header.encode('ascii'))
+                stream.write(b'\n')
             for elt in self:
                 elt._write(stream, self.text, self.byte_order)
         finally:
