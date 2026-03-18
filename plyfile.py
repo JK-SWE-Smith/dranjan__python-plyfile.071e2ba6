@@ -1203,7 +1203,7 @@ class _PlyHeaderParser(object):
             self.elements[-1][3].append(data)
 
     def parse_obj_info(self, data):
-        self.obj_info.append(data)
+        self.obj_info.extend(data)
 
     def parse_element(self, data):
         fields = data.strip().split()
