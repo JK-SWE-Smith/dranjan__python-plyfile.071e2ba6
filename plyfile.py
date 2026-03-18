@@ -999,8 +999,6 @@ class PlyListProperty(PlyProperty):
             raise StopIteration
 
         data = _read_array(stream, _np.dtype(val_t), n)
-        if len(data) < n:
-            raise StopIteration
 
         return data
 
