@@ -1371,8 +1371,6 @@ def _check_name(name):
     for char in name:
         if not 0 <= ord(char) < 128:
             raise ValueError("non-ASCII character in name %r" % name)
-        if char.isspace():
-            raise ValueError("space character(s) in name %r" % name)
 
 
 def _check_comments(comments):
