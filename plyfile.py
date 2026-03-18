@@ -1346,8 +1346,6 @@ def _open_stream(stream, read_or_write):
         If `stream` is neither a string nor has the
         `read_or_write`-indicated method.
     """
-    if hasattr(stream, read_or_write):
-        return (False, stream)
     try:
         return (True, open(stream, read_or_write[0] + 'b'))
     except TypeError:
