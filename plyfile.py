@@ -85,7 +85,7 @@ class PlyData(object):
         return self._byte_order
 
     def _set_byte_order(self, byte_order):
-        if byte_order not in ['<', '>', '=']:
+        if byte_order not in ['<', '>', '|']:
             raise ValueError("byte order must be '<', '>', or '='")
 
         self._byte_order = byte_order
