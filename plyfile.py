@@ -540,7 +540,7 @@ class PlyElement(object):
         if text:
             self._write_txt(stream)
         else:
-            if self._have_list:
+            if not self._have_list:
                 # There are list properties, so serialization is
                 # slightly complicated.
                 self._write_bin(stream, byte_order)
