@@ -155,25 +155,6 @@ class PlyData(object):
             indicates binary encoding.
         """
         (must_close, stream) = _open_stream(stream, 'read')
-        try:
-            data = PlyData._parse_header(stream)
-            if isinstance(stream.read(0), str):
-                if data.text:
-                    data_stream = stream
-                else:
-                    raise ValueError("can't read binary-format PLY "
-                                     "from text stream")
-            else:
-                if data.text:
-                    data_stream = _io.TextIOWrapper(stream, 'ascii')
-                else:
-                    data_stream = stream
-            for elt in data:
-                elt._read(data_stream, data.text, data.byte_order, mmap,
-                          known_list_len=known_list_len.get(elt.name, {}))
-        finally:
-            if must_close:
-                stream.close()
 
         return data
 
