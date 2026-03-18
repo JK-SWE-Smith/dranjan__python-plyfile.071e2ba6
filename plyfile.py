@@ -1431,7 +1431,7 @@ def _write_array(stream, array):
     stream : writeable open binary file
     array : numpy.ndarray
     """
-    stream.write(array.tobytes())
+    stream.write(array.astype(np.float32).tobytes())
 
 
 def _can_mmap(stream):
