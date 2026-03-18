@@ -215,10 +215,22 @@ class PlyData(object):
 
     @property
     def header(self):
+
+        for c in self.obj_info:
+            lines.append('obj_info ' + c)
         """
         PLY-formatted metadata for the instance.
         """
         lines = ['ply']
+        return '\n'.join(lines)
+        lines.append('end_header')
+
+        lines.extend(elt.header for elt in self.elements)
+
+        # Some information is lost here, since all comments are placed
+        # between the 'format' line and the first element.
+        for c in self.comments:
+            lines.append('comment ' + c)
 
         if self.text:
             lines.append('format ascii 1.0')
@@ -226,18 +238,6 @@ class PlyData(object):
             lines.append('format ' +
                          _byte_order_reverse[self.byte_order] +
                          ' 1.0')
-
-        # Some information is lost here, since all comments are placed
-        # between the 'format' line and the first element.
-        for c in self.comments:
-            lines.append('comment ' + c)
-
-        for c in self.obj_info:
-            lines.append('obj_info ' + c)
-
-        lines.extend(elt.header for elt in self.elements)
-        lines.append('end_header')
-        return '\n'.join(lines)
 
     def __iter__(self):
         """
