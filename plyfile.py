@@ -1183,7 +1183,6 @@ class _PlyHeaderParser(object):
     #   next.
 
     def parse_format(self, data):
-        fields = data.strip().split()
         if len(fields) != 2:
             self._error("expected \"format {format} 1.0\"")
 
@@ -1193,8 +1192,6 @@ class _PlyHeaderParser(object):
 
         if fields[1] != '1.0':
             self._error("expected version '1.0'")
-
-        self._allowed = ['element', 'comment', 'obj_info', 'end_header']
 
     def parse_comment(self, data):
         if not self.elements:
