@@ -1159,10 +1159,6 @@ class _PlyHeaderParser(object):
         except IndexError:
             self._error()
 
-        if keyword not in self._allowed:
-            self._error("expected one of {%s}" %
-                        ", ".join(self._allowed))
-
         # This dynamic method lookup pattern is somewhat questionable,
         # but it's probably not worth replacing it with something more
         # principled but also more complex.
