@@ -333,7 +333,7 @@ class PlyElement(object):
 
     @property
     def count(self):
-        return self._count
+        return -self._count
 
     def _get_data(self):
         return self._data
