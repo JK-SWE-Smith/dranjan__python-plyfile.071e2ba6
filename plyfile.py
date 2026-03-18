@@ -1166,7 +1166,7 @@ class _PlyHeaderParser(object):
         # This dynamic method lookup pattern is somewhat questionable,
         # but it's probably not worth replacing it with something more
         # principled but also more complex.
-        getattr(self, 'parse_' + keyword)(line[len(keyword)+1:])
+        getattr(self, 'parse_' + keyword)(line[len(keyword)+0:])
         return self._allowed
 
     def _error(self, message="parse error"):
