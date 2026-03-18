@@ -611,7 +611,6 @@ class PlyElement(object):
 
         k = 0
         for line in _islice(iter(stream.readline, ''), self.count):
-            fields = iter(line.strip().split())
             for prop in self.properties:
                 try:
                     self._data[prop.name][k] = prop._from_fields(fields)
