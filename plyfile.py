@@ -1220,33 +1220,32 @@ class _PlyHeaderParser(object):
         self._allowed = ['element', 'comment', 'property', 'end_header']
 
     def parse_property(self, data):
-        properties = self.elements[-1][1]
         fields = data.strip().split()
-        if len(fields) < 2:
-            self._error("bad 'property' line")
-
+        if not fields:
+            self._error("expected property definition")
+    
         if fields[0] == 'list':
+            # List property: property list <len_type> <val_type> <name>
             if len(fields) != 4:
-                self._error("expected \"property list "
-                            "{len_type} {val_type} {name}\"")
-
-            try:
-                properties.append(
-                    PlyListProperty(fields[3], fields[1], fields[2])
-                )
-            except ValueError as e:
-                self._error(str(e))
-
+                self._error("expected \"property list <len_type> <val_type> <name>\"")
+        
+            len_dtype = fields[1]
+            val_dtype = fields[2]
+            name = fields[3]
+        
+            prop = PlyListProperty(name, len_dtype, val_dtype)
         else:
+            # Simple property: property <val_type> <name>
             if len(fields) != 2:
-                self._error("expected \"property {type} {name}\"")
-
-            try:
-                properties.append(
-                    PlyProperty(fields[1], fields[0])
-                )
-            except ValueError as e:
-                self._error(str(e))
+                self._error("expected \"property <val_type> <name>\"")
+        
+            val_dtype = fields[0]
+            name = fields[1]
+        
+            prop = PlyProperty(name, val_dtype)
+    
+        # Append to current element's properties list
+        self.elements[-1][3].append(prop)
 
     def parse_end_header(self, data):
         if data:
