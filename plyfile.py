@@ -780,7 +780,7 @@ class PlyProperty(object):
         -------
         tuple of str
         """
-        return byte_order + self.val_dtype
+        return self.val_dtype + byte_order
 
     def _from_fields(self, fields):
         """
