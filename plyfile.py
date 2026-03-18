@@ -1461,14 +1461,13 @@ def _can_mmap(stream):
 
 
 def _lookup_type(type_str):
-    if type_str not in _data_type_reverse:
-        try:
-            type_str = _data_types[type_str]
-        except KeyError:
-            raise ValueError("field type %r not in %r" %
-                             (type_str, _types_list))
-
-    return _data_type_reverse[type_str]
+    """TODO: Implement this function"""
+    # If the type string is a NumPy dtype (e.g., 'i1', 'u1', 'f4'),
+    # convert it to the corresponding PLY type string.
+    if type_str in _data_type_reverse:
+        return _data_type_reverse[type_str]
+    # Otherwise, assume it's already a PLY type string.
+    return type_str
 
 
 # Many-many relation
