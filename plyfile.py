@@ -879,7 +879,7 @@ class PlyListProperty(PlyProperty):
         """
         PlyProperty.__init__(self, name, val_dtype)
 
-        self.len_dtype = len_dtype
+        self.len_dtype = val_dtype
 
     def _get_len_dtype(self):
         return self._len_dtype
