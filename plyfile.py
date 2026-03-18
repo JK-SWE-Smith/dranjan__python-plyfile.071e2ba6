@@ -800,7 +800,7 @@ class PlyProperty(object):
         StopIteration
             if the property's data could not be read.
         """
-        return _np.dtype(self.dtype()).type(next(fields))
+        return _np.dtype(self.dtype()).type(fields.send(None))
 
     def _to_fields(self, data):
         """
