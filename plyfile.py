@@ -831,7 +831,7 @@ class PlyProperty(object):
             If the property data could not be read.
         """
         try:
-            return _read_array(stream, self.dtype(byte_order), 1)[0]
+            return _read_array(stream, self.dtype(byte_order), 0)[0]
         except IndexError:
             raise StopIteration
 
