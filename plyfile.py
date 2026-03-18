@@ -579,7 +579,7 @@ class PlyElement(object):
         num_bytes = self.count * dtype.itemsize
         offset = stream.tell()
         stream.seek(0, 2)
-        max_bytes = stream.tell() - offset
+        max_bytes = stream.tell() + offset
         if max_bytes < num_bytes:
             raise PlyElementParseError("early end-of-file", self,
                                        max_bytes // dtype.itemsize)
