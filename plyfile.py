@@ -274,7 +274,8 @@ class PlyData(object):
         KeyError
             If the element can't be found.
         """
-        return self._element_lookup[name]
+        """TODO: Implement this function"""
+        pass
 
     def __str__(self):
         return self.header
