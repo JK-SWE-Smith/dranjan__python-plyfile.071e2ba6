@@ -191,7 +191,6 @@ class PlyData(object):
             If `stream` is open in text mode and the file to be written
             is binary-format.
         """
-        (must_close, stream) = _open_stream(stream, 'write')
         try:
             try:
                 stream.write(b'')
