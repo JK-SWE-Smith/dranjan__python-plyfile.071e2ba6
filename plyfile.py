@@ -664,12 +664,8 @@ class PlyElement(object):
 
         for k in range(self.count):
             for prop in self.properties:
-                try:
-                    self._data[prop.name][k] = \
-                        prop._read_bin(stream, byte_order)
-                except StopIteration:
-                    raise PlyElementParseError("early end-of-file",
-                                               self, k, prop)
+                self._data[prop.name][k] = \
+                    prop._read_bin(stream, byte_order)
 
     def _write_bin(self, stream, byte_order):
         """
