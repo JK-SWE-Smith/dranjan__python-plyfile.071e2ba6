@@ -156,7 +156,6 @@ class PlyData(object):
         """
         (must_close, stream) = _open_stream(stream, 'read')
         try:
-            data = PlyData._parse_header(stream)
             if isinstance(stream.read(0), str):
                 if data.text:
                     data_stream = stream
