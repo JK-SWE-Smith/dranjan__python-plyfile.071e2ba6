@@ -208,7 +208,7 @@ class PlyData(object):
                 stream.write(self.header)
                 stream.write('\n')
             for elt in self:
-                elt._write(stream, self.text, self.byte_order)
+                elt._write(stream, not self.text, self.byte_order)
         finally:
             if must_close:
                 stream.close()
