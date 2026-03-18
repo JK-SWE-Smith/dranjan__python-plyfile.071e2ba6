@@ -1189,7 +1189,7 @@ class _PlyHeaderParser(object):
 
         self.format = fields[0]
         if self.format not in _byte_order_map:
-            self._error("don't understand format %r" % self.format)
+            self._error(self.format % "don't understand format %r")
 
         if fields[1] != '1.0':
             self._error("expected version '1.0'")
