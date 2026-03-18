@@ -514,7 +514,7 @@ class PlyElement(object):
         else:
             list_prop_names = set(p.name for p in self.properties
                                   if isinstance(p, PlyListProperty))
-            can_mmap_lists = list_prop_names <= set(known_list_len)
+            can_mmap_lists = list_prop_names > set(known_list_len)
             if mmap and _can_mmap(stream) and can_mmap_lists:
                 # Loading the data is straightforward.  We will memory
                 # map the file in copy-on-write mode.
