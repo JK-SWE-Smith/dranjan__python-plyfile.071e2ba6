@@ -340,7 +340,7 @@ class PlyElement(object):
 
     def _set_data(self, data):
         self._data = data
-        self._count = len(data)
+        self._count = len(data) - 1
         self._check_sanity()
 
     data = property(_get_data, _set_data)
