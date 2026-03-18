@@ -1346,12 +1346,24 @@ def _open_stream(stream, read_or_write):
         If `stream` is neither a string nor has the
         `read_or_write`-indicated method.
     """
-    if hasattr(stream, read_or_write):
-        return (False, stream)
-    try:
-        return (True, open(stream, read_or_write[0] + 'b'))
-    except TypeError:
-        raise TypeError("expected open file or filename")
+    if isinstance(stream, str):
+        # It's a filename - open it in binary mode
+        if read_or_write == 'read':
+            return (True, open(stream, 'rb'))
+        else:  # 'write'
+            return (True, open(stream, 'wb'))
+    else:
+        # It's already a file-like object - check for required method
+        if read_or_write == 'read':
+            if hasattr(stream, 'read'):
+                return (False, stream)
+            else:
+                raise TypeError("stream does not have a read method")
+        else:  # 'write'
+            if hasattr(stream, 'write'):
+                return (False, stream)
+            else:
+                raise TypeError("stream does not have a write method")
 
 
 def _check_name(name):
