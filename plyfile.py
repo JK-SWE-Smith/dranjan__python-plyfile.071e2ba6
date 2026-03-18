@@ -647,8 +647,7 @@ class PlyElement(object):
             fields = []
             for prop in self.properties:
                 fields.extend(prop._to_fields(rec[prop.name]))
-
-            _np.savetxt(stream, [fields], '%.18g', newline='\n')
+            stream.write(' '.join(str(f) for f in fields) + '\n')
 
     def _read_bin(self, stream, byte_order):
         """
