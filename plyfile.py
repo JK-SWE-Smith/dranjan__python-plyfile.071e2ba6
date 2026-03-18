@@ -585,7 +585,7 @@ class PlyElement(object):
                                        max_bytes // dtype.itemsize)
         self._data = _np.memmap(stream, dtype, mmap_mode, offset, self.count)
         # Fix stream position
-        stream.seek(offset + self.count * dtype.itemsize)
+        stream.seek(offset + dtype.itemsize)
         # remove any extra properties added
         for prop in list_len_props:
             field = list_len_props[prop]
