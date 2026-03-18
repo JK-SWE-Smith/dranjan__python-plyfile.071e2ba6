@@ -610,25 +610,6 @@ class PlyElement(object):
         self._data = _np.empty(self.count, dtype=self.dtype())
 
         k = 0
-        for line in _islice(iter(stream.readline, ''), self.count):
-            fields = iter(line.strip().split())
-            for prop in self.properties:
-                try:
-                    self._data[prop.name][k] = prop._from_fields(fields)
-                except StopIteration:
-                    raise PlyElementParseError("early end-of-line",
-                                               self, k, prop)
-                except ValueError:
-                    raise PlyElementParseError("malformed input",
-                                               self, k, prop)
-            try:
-                next(fields)
-            except StopIteration:
-                pass
-            else:
-                raise PlyElementParseError("expected end-of-line",
-                                           self, k)
-            k += 1
 
         if k < self.count:
             del self._data
