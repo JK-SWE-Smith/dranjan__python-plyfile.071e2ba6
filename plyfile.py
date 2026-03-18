@@ -477,9 +477,9 @@ class PlyElement(object):
                         raise ValueError("non-scalar object fields not "
                                          "supported")
 
-                len_str = _data_type_reverse[len_types.get(t[0], 'u1')]
+                len_str = _data_type_reverse[len_types.get(t[0], 'i4')]
                 if t[1][1] == 'O':
-                    val_type = val_types.get(t[0], 'i4')
+                    val_type = val_types.get(t[0], 'u1')
                     val_str = _lookup_type(val_type)
                 else:
                     val_str = _lookup_type(t[1][1:])
