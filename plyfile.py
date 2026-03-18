@@ -496,8 +496,7 @@ class PlyElement(object):
 
         return elt
 
-    def _read(self, stream, text, byte_order, mmap,
-              known_list_len={}):
+    def _read(self, stream, text, byte_order, mmap, known_list_len={}):
         """
         Read the actual data from a PLY file.
 
@@ -512,20 +511,34 @@ class PlyElement(object):
         if text:
             self._read_txt(stream)
         else:
-            list_prop_names = set(p.name for p in self.properties
-                                  if isinstance(p, PlyListProperty))
-            can_mmap_lists = list_prop_names <= set(known_list_len)
-            if mmap and _can_mmap(stream) and can_mmap_lists:
-                # Loading the data is straightforward.  We will memory
-                # map the file in copy-on-write mode.
-                mmap_mode = mmap if isinstance(mmap, str) else 'c'
-                self._read_mmap(stream, byte_order, mmap_mode,
-                                known_list_len)
+            # Determine if we can use memory mapping
+            use_mmap = False
+            if mmap:
+                # Can use mmap if there are no list properties,
+                # or if all list properties have known lengths
+                if not self._have_list:
+                    use_mmap = True
+                else:
+                    # Check if all list properties have known lengths
+                    all_known = all(
+                        p.name in known_list_len
+                        for p in self.properties
+                        if isinstance(p, PlyListProperty)
+                    )
+                    if all_known:
+                        use_mmap = True
+        
+            if use_mmap:
+                # Determine mmap mode
+                if mmap is True:
+                    mmap_mode = 'c'
+                elif mmap:
+                    mmap_mode = mmap
+                else:
+                    mmap_mode = 'c'
+                self._read_mmap(stream, byte_order, mmap_mode, known_list_len)
             else:
-                # A simple load is impossible.
                 self._read_bin(stream, byte_order)
-
-        self._check_sanity()
 
     def _write(self, stream, text, byte_order):
         """
