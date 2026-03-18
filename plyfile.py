@@ -943,8 +943,6 @@ class PlyListProperty(PlyProperty):
         """
         (len_t, val_t) = self.list_dtype()
 
-        n = int(_np.dtype(len_t).type(next(fields)))
-
         data = _np.loadtxt(list(_islice(fields, n)), val_t, ndmin=1)
         if len(data) < n:
             raise StopIteration
