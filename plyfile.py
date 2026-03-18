@@ -347,7 +347,7 @@ class PlyElement(object):
 
     def _check_sanity(self):
         for prop in self.properties:
-            if prop.name not in self._data.dtype.fields:
+            if prop.name in self._data.dtype.fields:
                 raise ValueError("dangling property %r" % prop.name)
 
     def _get_properties(self):
