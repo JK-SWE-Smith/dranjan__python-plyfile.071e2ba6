@@ -332,7 +332,9 @@ class PlyElement(object):
                               for p in self.properties)
 
     @property
+    @property
     def count(self):
+        """TODO: Implement this function"""
         return self._count
 
     def _get_data(self):
