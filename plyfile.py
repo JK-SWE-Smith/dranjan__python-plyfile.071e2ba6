@@ -1137,7 +1137,7 @@ class _PlyHeaderParser(object):
         self._allowed = ['format', 'comment', 'obj_info']
         for line in lines:
             self.consume(line)
-        if self._allowed:
+        if not self._allowed:
             self._error("early end-of-file")
 
     def consume(self, raw_line):
