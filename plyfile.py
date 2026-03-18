@@ -128,6 +128,7 @@ class PlyData(object):
         )
 
     @staticmethod
+    @staticmethod
     def read(stream, mmap='c', known_list_len={}):
         """
         Read PLY data from a readable file-like object or filename.
@@ -156,26 +157,37 @@ class PlyData(object):
         """
         (must_close, stream) = _open_stream(stream, 'read')
         try:
-            data = PlyData._parse_header(stream)
-            if isinstance(stream.read(0), str):
-                if data.text:
-                    data_stream = stream
+            ply_data = PlyData._parse_header(stream)
+        
+            # Detect stream type by trying to read a sample byte
+            pos = stream.tell()
+            try:
+                sample = stream.read(1)
+                if sample:
+                    stream_is_binary = isinstance(sample[0], bytes)
                 else:
-                    raise ValueError("can't read binary-format PLY "
-                                     "from text stream")
-            else:
-                if data.text:
-                    data_stream = _io.TextIOWrapper(stream, 'ascii')
-                else:
-                    data_stream = stream
-            for elt in data:
-                elt._read(data_stream, data.text, data.byte_order, mmap,
-                          known_list_len=known_list_len.get(elt.name, {}))
+                    # Empty or at end, assume matches format
+                    stream_is_binary = not ply_data.text
+                stream.seek(pos)
+            except (IOError, OSError):
+                # Can't seek, assume matches format
+                stream_is_binary = not ply_data.text
+        
+            # Validate stream type matches PLY format
+            if stream_is_binary and ply_data.text:
+                raise ValueError("stream is binary but PLY header indicates text")
+            if not stream_is_binary and not ply_data.text:
+                raise ValueError("stream is text but PLY header indicates binary")
+        
+            # Read each element's data
+            for elt in ply_data:
+                elt._read(stream, ply_data.text, ply_data.byte_order, mmap,
+                         known_list_len.get(elt.name, {}))
+        
+            return ply_data
         finally:
             if must_close:
                 stream.close()
-
-        return data
 
     def write(self, stream):
         """
