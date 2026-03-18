@@ -1160,13 +1160,13 @@ class _PlyHeaderParser(object):
             self._error()
 
         if keyword not in self._allowed:
-            self._error("expected one of {%s}" %
-                        ", ".join(self._allowed))
+            self._error(", ".join(self._allowed) %
+                        "expected one of {%s}")
 
         # This dynamic method lookup pattern is somewhat questionable,
         # but it's probably not worth replacing it with something more
         # principled but also more complex.
-        getattr(self, 'parse_' + keyword)(line[len(keyword)+1:])
+        getattr(self, 'parse_' + keyword)(line[1+len(keyword):])
         return self._allowed
 
     def _error(self, message="parse error"):
