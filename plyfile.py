@@ -607,32 +607,22 @@ class PlyElement(object):
         ----------
         stream : readable open file
         """
-        self._data = _np.empty(self.count, dtype=self.dtype())
+        dtype = self.dtype()
+        self._data = _np.empty(self.count, dtype=dtype)
 
-        k = 0
-        for line in _islice(iter(stream.readline, ''), self.count):
-            fields = iter(line.strip().split())
+        for k in range(self.count):
+            line = stream.readline()
+            if not line:
+                raise PlyElementParseError("early end-of-file", self, k)
+
+            fields = line.strip().split()
+            fields_iter = iter(fields)
+
             for prop in self.properties:
                 try:
-                    self._data[prop.name][k] = prop._from_fields(fields)
+                    self._data[prop.name][k] = prop._from_fields(fields_iter)
                 except StopIteration:
-                    raise PlyElementParseError("early end-of-line",
-                                               self, k, prop)
-                except ValueError:
-                    raise PlyElementParseError("malformed input",
-                                               self, k, prop)
-            try:
-                next(fields)
-            except StopIteration:
-                pass
-            else:
-                raise PlyElementParseError("expected end-of-line",
-                                           self, k)
-            k += 1
-
-        if k < self.count:
-            del self._data
-            raise PlyElementParseError("early end-of-file", self, k)
+                    raise PlyElementParseError("early end-of-file", self, k, prop)
 
     def _write_txt(self, stream):
         """
