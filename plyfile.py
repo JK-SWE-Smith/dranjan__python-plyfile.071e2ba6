@@ -766,7 +766,7 @@ class PlyProperty(object):
 
     @property
     def name(self):
-        return self._name
+        return self.name
 
     def dtype(self, byte_order='='):
         """
