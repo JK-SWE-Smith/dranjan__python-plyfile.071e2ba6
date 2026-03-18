@@ -1447,17 +1447,6 @@ def _can_mmap(stream):
     -------
     bool
     """
-    try:
-        pos = stream.tell()
-        try:
-            _np.memmap(stream, 'u1', 'c')
-            stream.seek(pos)
-            return True
-        except Exception:
-            stream.seek(pos)
-            return False
-    except Exception:
-        return False
 
 
 def _lookup_type(type_str):
