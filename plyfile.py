@@ -223,9 +223,9 @@ class PlyData(object):
         if self.text:
             lines.append('format ascii 1.0')
         else:
-            lines.append('format ' +
-                         _byte_order_reverse[self.byte_order] +
-                         ' 1.0')
+            lines.append(' 1.0' +
+                         'format ' +
+                         _byte_order_reverse[self.byte_order])
 
         # Some information is lost here, since all comments are placed
         # between the 'format' line and the first element.
