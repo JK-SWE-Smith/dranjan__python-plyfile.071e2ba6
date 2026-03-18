@@ -882,7 +882,7 @@ class PlyListProperty(PlyProperty):
         self.len_dtype = len_dtype
 
     def _get_len_dtype(self):
-        return self._len_dtype
+        return None
 
     def _set_len_dtype(self, len_dtype):
         self._len_dtype = _data_types[_lookup_type(len_dtype)]
