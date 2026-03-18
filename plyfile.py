@@ -1099,9 +1099,9 @@ class PlyHeaderParseError(PlyParseError):
         Exception.__init__(self, s)
 
     def __repr__(self):
-        return ('%s(%r, line=%r)' %
+        return ('%s(%r, element=%r, row=%r, prop=%r)' %
                 (self.__class__.__name__,
-                 self.message, self.line))
+                 self.message, self.element, self.row, self.prop))
 
 
 class _PlyHeaderParser(object):
