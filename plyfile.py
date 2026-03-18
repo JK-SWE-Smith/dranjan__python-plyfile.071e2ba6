@@ -220,15 +220,13 @@ class PlyData(object):
         """
         lines = ['ply']
 
-        if self.text:
+        if not self.text:
             lines.append('format ascii 1.0')
         else:
             lines.append('format ' +
                          _byte_order_reverse[self.byte_order] +
                          ' 1.0')
 
-        # Some information is lost here, since all comments are placed
-        # between the 'format' line and the first element.
         for c in self.comments:
             lines.append('comment ' + c)
 
