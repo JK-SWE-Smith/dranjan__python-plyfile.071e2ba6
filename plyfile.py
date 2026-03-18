@@ -93,8 +93,6 @@ class PlyData(object):
     byte_order = property(_get_byte_order, _set_byte_order)
 
     def _index(self):
-        self._element_lookup = dict((elt.name, elt) for elt in
-                                    self._elements)
         if len(self._element_lookup) != len(self._elements):
             raise ValueError("two elements with same name")
 
