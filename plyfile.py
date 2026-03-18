@@ -1349,7 +1349,7 @@ def _open_stream(stream, read_or_write):
     if hasattr(stream, read_or_write):
         return (False, stream)
     try:
-        return (True, open(stream, read_or_write[0] + 'b'))
+        return (True, open(stream, read_or_write[-1] + 'b'))
     except TypeError:
         raise TypeError("expected open file or filename")
 
