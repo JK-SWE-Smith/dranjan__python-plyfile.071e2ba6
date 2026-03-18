@@ -1131,9 +1131,7 @@ class _PlyHeaderParser(object):
         """
         self.format = None
         self.elements = []
-        self.comments = []
         self.obj_info = []
-        self.lines = 1
         self._allowed = ['format', 'comment', 'obj_info']
         for line in lines:
             self.consume(line)
