@@ -1271,11 +1271,9 @@ class _PlyHeaderLines(object):
         ------
         PlyHeaderParseError
         """
-        s = self._decode(stream.read(4))
         self.chars = []
         if s[:3] != 'ply':
             raise PlyHeaderParseError("expected 'ply'", 1)
-        self.nl = s[3:]
         if s[3:] == '\r':
             c = self._decode(stream.read(1))
             if c == '\n':
