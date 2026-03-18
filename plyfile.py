@@ -1271,24 +1271,7 @@ class _PlyHeaderLines(object):
         ------
         PlyHeaderParseError
         """
-        s = self._decode(stream.read(4))
-        self.chars = []
-        if s[:3] != 'ply':
-            raise PlyHeaderParseError("expected 'ply'", 1)
-        self.nl = s[3:]
-        if s[3:] == '\r':
-            c = self._decode(stream.read(1))
-            if c == '\n':
-                self.nl += c
-            else:
-                self.chars.append(c)
-        elif s[3:] != '\n':
-            raise PlyHeaderParseError(
-                "unexpected characters after 'ply'", 1)
-        self.stream = stream
-        self.len_nl = len(self.nl)
-        self.done = False
-        self.lines = 1
+        self._stream = stream
 
     @staticmethod
     def _decode(s):
@@ -1296,9 +1279,9 @@ class _PlyHeaderLines(object):
         Convert input `str` or `bytes` instance to `str`, decoding
         as ASCII if necessary.
         """
-        if isinstance(s, str):
-            return s
-        return s.decode('ascii')
+        if isinstance(s, bytes):
+            return s.decode('ascii')
+        return s
 
     def __iter__(self):
         """
@@ -1307,19 +1290,64 @@ class _PlyHeaderLines(object):
         line : str
             Decoded line with newline removed.
         """
-        while not self.done:
-            self.lines += 1
-            while ''.join(self.chars[-self.len_nl:]) != self.nl:
-                char = self._decode(self.stream.read(1))
-                if not char:
-                    raise PlyHeaderParseError("early end-of-file",
-                                              self.lines)
-                self.chars.append(char)
-            line = ''.join(self.chars[:-self.len_nl])
-            self.chars = []
-            if line == 'end_header':
-                self.done = True
-            yield line
+        # Determine if stream is binary
+        is_binary = False
+        if hasattr(self._stream, 'mode'):
+            # File object with mode attribute
+            is_binary = 'b' in self._stream.mode
+        elif hasattr(self._stream, 'read'):
+            # Try to determine from read(0)
+            try:
+                sample = self._stream.read(0)
+                is_binary = not isinstance(sample, str)
+            except:
+                pass
+
+        if is_binary:
+            # Binary stream: read bytes and split on line endings
+            buffer = b''
+            while True:
+                data = self._stream.read(4096)
+                if not data:
+                    break
+                buffer += data
+
+                # Process complete lines
+                while True:
+                    # Find line endings
+                    nl = buffer.find(b'\n')
+                    cr = buffer.find(b'\r')
+
+                    # Determine the earliest line ending
+                    if nl == -1 and cr == -1:
+                        break
+                    elif nl == -1:
+                        end = cr
+                    elif cr == -1:
+                        end = nl
+                    else:
+                        end = min(nl, cr)
+
+                    line = buffer[:end]
+                    buffer = buffer[end + 1:]
+
+                    # Handle CRLF: if we found \r and next is \n
+                    if buffer and buffer[0] in (ord('\n'), ord('\r')):
+                        buffer = buffer[1:]
+
+                    # Only yield non-empty lines
+                    if line:
+                        yield self._decode(line)
+
+            # Yield remaining buffer if non-empty
+            if buffer:
+                yield self._decode(buffer)
+        else:
+            # Text stream: use readline
+            for line in self._stream:
+                line = line.rstrip('\n\r')
+                if line:
+                    yield line
 
 
 def _open_stream(stream, read_or_write):
