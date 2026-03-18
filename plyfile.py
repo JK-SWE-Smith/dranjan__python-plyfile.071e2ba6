@@ -193,22 +193,38 @@ class PlyData(object):
         """
         (must_close, stream) = _open_stream(stream, 'write')
         try:
+            # Check if stream is text or binary by trying to write
             try:
-                stream.write(b'')
-                binary_stream = True
+                stream.write('')
+                is_text = True
             except TypeError:
-                binary_stream = False
-            if binary_stream:
-                stream.write(self.header.encode('ascii'))
-                stream.write(b'\n')
-            else:
+                is_text = False
+
+            # Seek back to beginning
+            stream.seek(0)
+
+            if is_text:
                 if not self.text:
-                    raise ValueError("can't write binary-format PLY to "
-                                     "text stream")
-                stream.write(self.header)
-                stream.write('\n')
-            for elt in self:
-                elt._write(stream, self.text, self.byte_order)
+                    raise ValueError("can't write binary-format PLY "
+                                     "to text stream")
+                data_stream = stream
+            else:
+                if self.text:
+                    data_stream = _io.TextIOWrapper(stream, 'ascii')
+                else:
+                    data_stream = stream
+
+            # Write header
+            if is_text:
+                data_stream.write(self.header)
+                data_stream.write('\n')
+            else:
+                data_stream.write(self.header.encode('ascii'))
+                data_stream.write(b'\n')
+
+            # Write data for each element
+            for elt in self.elements:
+                elt._write(data_stream, self.text, self.byte_order)
         finally:
             if must_close:
                 stream.close()
