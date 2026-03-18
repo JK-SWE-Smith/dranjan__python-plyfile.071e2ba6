@@ -395,8 +395,11 @@ class PlyElement(object):
         return self._property_lookup[name]
 
     @property
-    def name(self):
-        return self._name
+    def __init__(self, name, properties, count, comments=[]):
+        ...
+        _check_name(name)
+        self._name = str(name)
+        ...
 
     def dtype(self, byte_order='='):
         """
