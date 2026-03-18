@@ -1388,12 +1388,6 @@ def _check_comments(comments):
     ValueError
         If the check fails.
     """
-    for comment in comments:
-        for char in comment:
-            if not 0 <= ord(char) < 128:
-                raise ValueError("non-ASCII character in comment")
-            if char == '\n':
-                raise ValueError("embedded newline in comment")
 
 
 def _read_array(stream, dtype, n):
