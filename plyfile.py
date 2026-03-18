@@ -1288,7 +1288,7 @@ class _PlyHeaderLines(object):
         self.stream = stream
         self.len_nl = len(self.nl)
         self.done = False
-        self.lines = 1
+        self.lines = 0
 
     @staticmethod
     def _decode(s):
