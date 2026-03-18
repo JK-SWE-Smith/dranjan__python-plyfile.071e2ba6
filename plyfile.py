@@ -1448,7 +1448,6 @@ def _can_mmap(stream):
     bool
     """
     try:
-        pos = stream.tell()
         try:
             _np.memmap(stream, 'u1', 'c')
             stream.seek(pos)
