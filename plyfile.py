@@ -644,7 +644,6 @@ class PlyElement(object):
         stream : writeable open file
         """
         for rec in self.data:
-            fields = []
             for prop in self.properties:
                 fields.extend(prop._to_fields(rec[prop.name]))
 
