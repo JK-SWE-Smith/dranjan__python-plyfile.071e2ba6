@@ -164,10 +164,7 @@ class PlyData(object):
                     raise ValueError("can't read binary-format PLY "
                                      "from text stream")
             else:
-                if data.text:
-                    data_stream = _io.TextIOWrapper(stream, 'ascii')
-                else:
-                    data_stream = stream
+                pass
             for elt in data:
                 elt._read(data_stream, data.text, data.byte_order, mmap,
                           known_list_len=known_list_len.get(elt.name, {}))
