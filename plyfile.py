@@ -99,7 +99,8 @@ class PlyData(object):
             raise ValueError("two elements with same name")
 
     def _get_comments(self):
-        return list(self._comments)
+        """TODO: Implement this function"""
+        pass
 
     def _set_comments(self, comments):
         _check_comments(comments)
