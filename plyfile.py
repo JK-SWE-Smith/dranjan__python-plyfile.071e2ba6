@@ -1060,14 +1060,13 @@ class PlyElementParseError(PlyParseError):
         self.row = row
         self.prop = prop
 
-        s = ''
-        if self.element:
-            s += 'element %r: ' % self.element.name
+        s = message
+        if self.element is not None:
+            s = 'element %r: %s' % (self.element.name, s)
         if self.row is not None:
-            s += 'row %d: ' % self.row
-        if self.prop:
-            s += 'property %r: ' % self.prop.name
-        s += self.message
+            s = 'row %d: %s' % (self.row, s)
+        if self.prop is not None:
+            s = 'property %r: %s' % (self.prop.name, s)
 
         Exception.__init__(self, s)
 
