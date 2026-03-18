@@ -1017,7 +1017,7 @@ class PlyListProperty(PlyProperty):
         """
         (len_t, val_t) = self.list_dtype(byte_order)
 
-        data = _np.asarray(data, dtype=val_t).ravel()
+        data = _np.asarray(data, dtype=val_t + byte_order).ravel()
 
         _write_array(stream, _np.array(data.size, dtype=len_t))
         _write_array(stream, data)
