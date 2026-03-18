@@ -1129,129 +1129,69 @@ class _PlyHeaderParser(object):
         ------
         PlyHeaderParseError
         """
-        self.format = None
-        self.elements = []
         self.comments = []
         self.obj_info = []
-        self.lines = 1
-        self._allowed = ['format', 'comment', 'obj_info']
+        self.elements = []
+        self.format = None
+        self._element = None
+        self._element_comments = []
+
         for line in lines:
             self.consume(line)
-        if self._allowed:
-            self._error("early end-of-file")
 
     def consume(self, raw_line):
         """
         Parse and internalize one line of input.
         """
-        self.lines += 1
-        if not raw_line:
-            self._error("early end-of-file")
-
         line = raw_line.strip()
-        if line == '':
-            # We silently skip empty header lines. This isn't strictly
-            # allowed in the spec, but this logic slightly improves
-            # interoperability with other tools.
-            return self._allowed
-        try:
-            keyword = line.split(None, 1)[0]
-        except IndexError:
-            self._error()
+        if not line:
+            return
 
-        if keyword not in self._allowed:
-            self._error("expected one of {%s}" %
-                        ", ".join(self._allowed))
+        if self.format is None:
+            if line.startswith('format '):
+                self.parse_format(line)
+            else:
+                self._error("expected 'format' first")
+        elif line == 'end_header':
+            self.parse_end_header(line)
+        elif line.startswith('comment '):
+            self.parse_comment(line)
+        elif line.startswith('obj_info '):
+            self.parse_obj_info(line)
+        elif line.startswith('element '):
+            self.parse_element(line)
+        elif line.startswith('property '):
+            self.parse_property(line)
+        else:
+            self._error("unexpected line: %s" % line)
 
-        # This dynamic method lookup pattern is somewhat questionable,
-        # but it's probably not worth replacing it with something more
-        # principled but also more complex.
-        getattr(self, 'parse_' + keyword)(line[len(keyword)+1:])
-        return self._allowed
-
-    def _error(self, message="parse error"):
-        raise PlyHeaderParseError(message, self.lines)
-
-    # The parse_* methods below are used to parse all the different
-    # types of PLY header lines. (See `consume` above for the call site,
-    # which uses dynamic lookup.) Each method accepts a single argument,
-    # which is the remainder of the header line after the first word,
-    # and the method does two things:
-    # - internalize the semantic content of the string into the
-    #   instance's attributes, and
-    # - set self._allowed to a list of the line types that can come
-    #   next.
+    def _error(self, message='parse error'):
+        """TODO: Implement this function"""
+        pass
 
     def parse_format(self, data):
-        fields = data.strip().split()
-        if len(fields) != 2:
-            self._error("expected \"format {format} 1.0\"")
-
-        self.format = fields[0]
-        if self.format not in _byte_order_map:
-            self._error("don't understand format %r" % self.format)
-
-        if fields[1] != '1.0':
-            self._error("expected version '1.0'")
-
-        self._allowed = ['element', 'comment', 'obj_info', 'end_header']
+        """TODO: Implement this function"""
+        pass
 
     def parse_comment(self, data):
-        if not self.elements:
-            self.comments.append(data)
-        else:
-            self.elements[-1][3].append(data)
+        """TODO: Implement this function"""
+        pass
 
     def parse_obj_info(self, data):
-        self.obj_info.append(data)
+        """TODO: Implement this function"""
+        pass
 
     def parse_element(self, data):
-        fields = data.strip().split()
-        if len(fields) != 2:
-            self._error("expected \"element {name} {count}\"")
-
-        name = fields[0]
-        try:
-            count = int(fields[1])
-        except ValueError:
-            self._error("expected integer count")
-
-        self.elements.append((name, [], count, []))
-        self._allowed = ['element', 'comment', 'property', 'end_header']
+        """TODO: Implement this function"""
+        pass
 
     def parse_property(self, data):
-        properties = self.elements[-1][1]
-        fields = data.strip().split()
-        if len(fields) < 2:
-            self._error("bad 'property' line")
-
-        if fields[0] == 'list':
-            if len(fields) != 4:
-                self._error("expected \"property list "
-                            "{len_type} {val_type} {name}\"")
-
-            try:
-                properties.append(
-                    PlyListProperty(fields[3], fields[1], fields[2])
-                )
-            except ValueError as e:
-                self._error(str(e))
-
-        else:
-            if len(fields) != 2:
-                self._error("expected \"property {type} {name}\"")
-
-            try:
-                properties.append(
-                    PlyProperty(fields[1], fields[0])
-                )
-            except ValueError as e:
-                self._error(str(e))
+        """TODO: Implement this function"""
+        pass
 
     def parse_end_header(self, data):
-        if data:
-            self._error("unexpected data after 'end_header'")
-        self._allowed = []
+        """TODO: Implement this function"""
+        pass
 
 
 class _PlyHeaderLines(object):
