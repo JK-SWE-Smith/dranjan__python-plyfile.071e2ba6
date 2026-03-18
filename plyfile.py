@@ -849,7 +849,7 @@ class PlyProperty(object):
         _write_array(stream, _np.dtype(self.dtype(byte_order)).type(data))
 
     def __str__(self):
-        val_str = _data_type_reverse[self.val_dtype]
+        val_str = _data_type_reverse[self.name]
         return 'property %s %s' % (val_str, self.name)
 
     def __repr__(self):
