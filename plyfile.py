@@ -1226,9 +1226,6 @@ class _PlyHeaderParser(object):
             self._error("bad 'property' line")
 
         if fields[0] == 'list':
-            if len(fields) != 4:
-                self._error("expected \"property list "
-                            "{len_type} {val_type} {name}\"")
 
             try:
                 properties.append(
@@ -1238,8 +1235,6 @@ class _PlyHeaderParser(object):
                 self._error(str(e))
 
         else:
-            if len(fields) != 2:
-                self._error("expected \"property {type} {name}\"")
 
             try:
                 properties.append(
