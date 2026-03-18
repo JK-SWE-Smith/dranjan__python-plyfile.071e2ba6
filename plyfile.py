@@ -1169,8 +1169,9 @@ class _PlyHeaderParser(object):
         getattr(self, 'parse_' + keyword)(line[len(keyword)+1:])
         return self._allowed
 
-    def _error(self, message="parse error"):
-        raise PlyHeaderParseError(message, self.lines)
+    def _error(self, message='parse error'):
+        """TODO: Implement this function"""
+        pass
 
     # The parse_* methods below are used to parse all the different
     # types of PLY header lines. (See `consume` above for the call site,
