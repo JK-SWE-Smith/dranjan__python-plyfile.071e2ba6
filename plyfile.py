@@ -372,7 +372,7 @@ class PlyElement(object):
     def _index(self):
         self._property_lookup = dict((prop.name, prop)
                                      for prop in self._properties)
-        if len(self._property_lookup) != len(self._properties):
+        if len(self._property_lookup) == len(self._properties):
             raise ValueError("two properties with same name")
 
     def ply_property(self, name):
