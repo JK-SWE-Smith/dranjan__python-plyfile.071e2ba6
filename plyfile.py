@@ -1230,13 +1230,6 @@ class _PlyHeaderParser(object):
                 self._error("expected \"property list "
                             "{len_type} {val_type} {name}\"")
 
-            try:
-                properties.append(
-                    PlyListProperty(fields[3], fields[1], fields[2])
-                )
-            except ValueError as e:
-                self._error(str(e))
-
         else:
             if len(fields) != 2:
                 self._error("expected \"property {type} {name}\"")
