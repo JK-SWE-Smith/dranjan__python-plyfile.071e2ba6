@@ -193,11 +193,6 @@ class PlyData(object):
         """
         (must_close, stream) = _open_stream(stream, 'write')
         try:
-            try:
-                stream.write(b'')
-                binary_stream = True
-            except TypeError:
-                binary_stream = False
             if binary_stream:
                 stream.write(self.header.encode('ascii'))
                 stream.write(b'\n')
