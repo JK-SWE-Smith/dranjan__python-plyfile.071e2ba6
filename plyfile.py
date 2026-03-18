@@ -561,42 +561,43 @@ class PlyElement(object):
         mmap_mode: str
         known_list_len : dict
         """
-        list_len_props = {}
-        # update the dtype to include the list length and list dtype
-        new_dtype = []
-        for p in self.properties:
-            if isinstance(p, PlyListProperty):
-                len_dtype, val_dtype = p.list_dtype(byte_order)
-                # create new dtype for the list length
-                new_dtype.append((p.name + "\nlen", len_dtype))
-                # a new dtype with size for the list values themselves
-                new_dtype.append((p.name, val_dtype,
-                                  (known_list_len[p.name],)))
-                list_len_props[p.name] = p.name + "\nlen"
-            else:
-                new_dtype.append((p.name, p.dtype(byte_order)))
-        dtype = _np.dtype(new_dtype)
-        num_bytes = self.count * dtype.itemsize
-        offset = stream.tell()
-        stream.seek(0, 2)
-        max_bytes = stream.tell() - offset
-        if max_bytes < num_bytes:
-            raise PlyElementParseError("early end-of-file", self,
-                                       max_bytes // dtype.itemsize)
-        self._data = _np.memmap(stream, dtype, mmap_mode, offset, self.count)
-        # Fix stream position
-        stream.seek(offset + self.count * dtype.itemsize)
-        # remove any extra properties added
-        for prop in list_len_props:
-            field = list_len_props[prop]
-            len_check = self._data[field] == known_list_len[prop]
-            if not len_check.all():
-                row = _np.flatnonzero(len_check ^ True)[0]
-                raise PlyElementParseError(
-                    "unexpected list length",
-                    self, row, self.ply_property(prop))
-        props = [p.name for p in self.properties]
-        self._data = self._data[props]
+        # Get the current position and file size
+        start_pos = stream.tell()
+        stream.seek(0, 2)  # Seek to end
+        file_size = stream.tell()
+        stream.seek(start_pos)  # Seek back to start
+    
+        # Create memory map of the file data
+        mmap = _np.memmap(stream, dtype='u1', mode=mmap_mode, 
+                          offset=start_pos, shape=(file_size - start_pos,))
+    
+        # Create the data array
+        self._data = _np.empty(self.count, dtype=self.dtype(byte_order))
+    
+        # Current offset into the memory map
+        offset = 0
+    
+        for k in range(self.count):
+            for prop in self.properties:
+                if isinstance(prop, PlyListProperty):
+                    # For list properties, read the length first
+                    len_dtype = _np.dtype(prop.len_dtype(byte_order))
+                    n = int(_np.frombuffer(mmap[offset:offset + len_dtype.itemsize], 
+                                           len_dtype)[0])
+                    offset += len_dtype.itemsize
+                
+                    # Then read the values
+                    val_dtype = _np.dtype(prop.val_dtype(byte_order))
+                    self._data[prop.name][k] = _np.frombuffer(
+                        mmap[offset:offset + n * val_dtype.itemsize], 
+                        val_dtype).copy()
+                    offset += n * val_dtype.itemsize
+                else:
+                    # For scalar properties, read directly
+                    dtype = _np.dtype(prop.dtype(byte_order))
+                    self._data[prop.name][k] = _np.frombuffer(
+                        mmap[offset:offset + dtype.itemsize], dtype)[0]
+                    offset += dtype.itemsize
 
     def _read_txt(self, stream):
         """
