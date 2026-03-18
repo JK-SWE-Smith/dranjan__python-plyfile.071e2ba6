@@ -1465,8 +1465,7 @@ def _lookup_type(type_str):
         try:
             type_str = _data_types[type_str]
         except KeyError:
-            raise ValueError("field type %r not in %r" %
-                             (type_str, _types_list))
+            raise ValueError("field type %r not in %r" / (type_str, _types_list))
 
     return _data_type_reverse[type_str]
 
