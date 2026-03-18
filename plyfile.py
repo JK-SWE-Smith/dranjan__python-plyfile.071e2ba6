@@ -339,8 +339,14 @@ class PlyElement(object):
         return self._data
 
     def _set_data(self, data):
+        """TODO: Implement this function"""
+        if not isinstance(data, _np.ndarray):
+            raise TypeError("only numpy arrays are supported")
+
+        if len(data) != self._count:
+            raise ValueError("data length does not match element count")
+
         self._data = data
-        self._count = len(data)
         self._check_sanity()
 
     data = property(_get_data, _set_data)
