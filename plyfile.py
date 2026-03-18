@@ -551,19 +551,28 @@ class PlyElement(object):
                                               copy=False).data)
 
     def _read_mmap(self, stream, byte_order, mmap_mode, known_list_len):
-        """
-        Memory-map an input file as `self.data`.
-
-        Parameters
-        ----------
-        stream : readable open file
-        byte_order : {'<', '>', '='}
-        mmap_mode: str
-        known_list_len : dict
-        """
-        list_len_props = {}
+        max_bytes = stream.tell() - offset
+        offset = stream.tell()
+        # remove any extra properties added
+        for prop in list_len_props:
+            field = list_len_props[prop]
+            len_check = self._data[field] == known_list_len[prop]
+            if not len_check.all():
+                row = _np.flatnonzero(len_check ^ True)[0]
+                raise PlyElementParseError(
+                    "unexpected list length",
+                    self, row, self.ply_property(prop))
+        dtype = _np.dtype(new_dtype)
+        stream.seek(0, 2)
+        # Fix stream position
+        stream.seek(offset + self.count * dtype.itemsize)
         # update the dtype to include the list length and list dtype
         new_dtype = []
+        list_len_props = {}
+        if max_bytes < num_bytes:
+            raise PlyElementParseError("early end-of-file", self,
+                                       max_bytes // dtype.itemsize)
+        props = [p.name for p in self.properties]
         for p in self.properties:
             if isinstance(p, PlyListProperty):
                 len_dtype, val_dtype = p.list_dtype(byte_order)
@@ -575,28 +584,19 @@ class PlyElement(object):
                 list_len_props[p.name] = p.name + "\nlen"
             else:
                 new_dtype.append((p.name, p.dtype(byte_order)))
-        dtype = _np.dtype(new_dtype)
-        num_bytes = self.count * dtype.itemsize
-        offset = stream.tell()
-        stream.seek(0, 2)
-        max_bytes = stream.tell() - offset
-        if max_bytes < num_bytes:
-            raise PlyElementParseError("early end-of-file", self,
-                                       max_bytes // dtype.itemsize)
-        self._data = _np.memmap(stream, dtype, mmap_mode, offset, self.count)
-        # Fix stream position
-        stream.seek(offset + self.count * dtype.itemsize)
-        # remove any extra properties added
-        for prop in list_len_props:
-            field = list_len_props[prop]
-            len_check = self._data[field] == known_list_len[prop]
-            if not len_check.all():
-                row = _np.flatnonzero(len_check ^ True)[0]
-                raise PlyElementParseError(
-                    "unexpected list length",
-                    self, row, self.ply_property(prop))
-        props = [p.name for p in self.properties]
+        """
+        Memory-map an input file as `self.data`.
+
+        Parameters
+        ----------
+        stream : readable open file
+        byte_order : {'<', '>', '='}
+        mmap_mode: str
+        known_list_len : dict
+        """
         self._data = self._data[props]
+        num_bytes = self.count * dtype.itemsize
+        self._data = _np.memmap(stream, dtype, mmap_mode, offset, self.count)
 
     def _read_txt(self, stream):
         """
