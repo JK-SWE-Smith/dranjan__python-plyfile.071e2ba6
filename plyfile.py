@@ -800,7 +800,15 @@ class PlyProperty(object):
         StopIteration
             if the property's data could not be read.
         """
-        return _np.dtype(self.dtype()).type(next(fields))
+        dtype = _np.dtype(self.val_dtype)
+        try:
+            value = next(fields)
+        except StopIteration:
+            raise StopIteration
+        try:
+            return dtype.type(value)
+        except ValueError:
+            raise PlyElementParseError("malformed input", None, None, self)
 
     def _to_fields(self, data):
         """
@@ -814,7 +822,7 @@ class PlyProperty(object):
         encoded_data
             Data with type consistent with `self.val_dtype`.
         """
-        yield _np.dtype(self.dtype()).type(data)
+        yield str(data)
 
     def _read_bin(self, stream, byte_order):
         """
@@ -830,10 +838,11 @@ class PlyProperty(object):
         StopIteration
             If the property data could not be read.
         """
-        try:
-            return _read_array(stream, self.dtype(byte_order), 1)[0]
-        except IndexError:
+        dtype = _np.dtype(byte_order + self.val_dtype)
+        arr = _read_array(stream, dtype, 1)
+        if len(arr) == 0:
             raise StopIteration
+        return arr[0]
 
     def _write_bin(self, data, stream, byte_order):
         """
@@ -846,15 +855,15 @@ class PlyProperty(object):
         stream : writeable open binary file
         byte_order : {'<', '>', '='}
         """
-        _write_array(stream, _np.dtype(self.dtype(byte_order)).type(data))
+        dtype = _np.dtype(byte_order + self.val_dtype)
+        arr = _np.array(data, dtype=dtype)
+        _write_array(stream, arr)
 
     def __str__(self):
-        val_str = _data_type_reverse[self.val_dtype]
-        return 'property %s %s' % (val_str, self.name)
+        return 'property %s %s' % (_data_type_reverse[self.val_dtype], self.name)
 
     def __repr__(self):
-        return 'PlyProperty(%r, %r)' % (self.name,
-                                        _lookup_type(self.val_dtype))
+        return 'PlyProperty(%r, %r)' % (self.name, _lookup_type(self.val_dtype))
 
 
 class PlyListProperty(PlyProperty):
