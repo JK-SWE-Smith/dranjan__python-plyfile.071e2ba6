@@ -336,7 +336,8 @@ class PlyElement(object):
         return self._count
 
     def _get_data(self):
-        return self._data
+        """TODO: Implement this function"""
+        pass
 
     def _set_data(self, data):
         self._data = data
