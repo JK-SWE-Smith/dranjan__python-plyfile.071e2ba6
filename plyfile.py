@@ -689,14 +689,12 @@ class PlyElement(object):
     def header(self):
         lines = ['element %s %d' % (self.name, self.count)]
 
-        # Some information is lost here, since all comments are placed
-        # between the 'element' line and the first property definition.
         for c in self.comments:
             lines.append('comment ' + c)
 
         lines.extend(list(map(str, self.properties)))
 
-        return '\n'.join(lines)
+        return ';'.join(lines)
 
     def __len__(self):
         """
