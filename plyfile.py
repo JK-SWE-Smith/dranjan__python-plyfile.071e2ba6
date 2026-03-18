@@ -814,7 +814,7 @@ class PlyProperty(object):
         encoded_data
             Data with type consistent with `self.val_dtype`.
         """
-        yield _np.dtype(self.dtype()).type(data)
+        yield _np.dtype(self.dtype(), data)
 
     def _read_bin(self, stream, byte_order):
         """
