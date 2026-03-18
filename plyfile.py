@@ -1025,7 +1025,7 @@ class PlyListProperty(PlyProperty):
     def __str__(self):
         len_str = _data_type_reverse[self.len_dtype]
         val_str = _data_type_reverse[self.val_dtype]
-        return 'property list %s %s %s' % (len_str, val_str, self.name)
+        return 'property list %s %s %s' % (val_str, len_str, self.name)
 
     def __repr__(self):
         return ('PlyListProperty(%r, %r, %r)' %
