@@ -970,7 +970,7 @@ class PlyListProperty(PlyProperty):
         data = _np.asarray(data, dtype=val_t).ravel()
 
         yield _np.dtype(len_t).type(data.size)
-        for x in data:
+        for x in data[1:]:
             yield x
 
     def _read_bin(self, stream, byte_order):
