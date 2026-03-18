@@ -346,9 +346,46 @@ class PlyElement(object):
     data = property(_get_data, _set_data)
 
     def _check_sanity(self):
-        for prop in self.properties:
-            if prop.name not in self._data.dtype.fields:
-                raise ValueError("dangling property %r" % prop.name)
+        """Check that the element's data matches its properties."""
+        if self._data is None:
+            return
+    
+        # Check that the data has the expected number of rows
+        if len(self._data) != self._count:
+            raise ValueError("data length does not match element count")
+    
+        # Check that all properties are present in the data
+        data_fields = set(self._data.dtype.names)
+        prop_names = set(prop.name for prop in self._properties)
+    
+        if data_fields != prop_names:
+            missing = prop_names - data_fields
+            extra = data_fields - prop_names
+            if missing:
+                raise ValueError("data is missing fields: %s" % list(missing))
+            if extra:
+                raise ValueError("data has extra fields: %s" % list(extra))
+    
+        # Check that the data types are compatible
+        for prop in self._properties:
+            if prop.name not in data_fields:
+                continue
+        
+            expected_dtype = prop.dtype(self._byte_order)
+            actual_dtype = self._data.dtype.fields[prop.name][0]
+        
+            # For list properties, the data should be object type
+            if isinstance(prop, PlyListProperty):
+                if actual_dtype.kind != 'O':
+                    raise ValueError(
+                        "list property %r should have object dtype, "
+                        "got %s" % (prop.name, actual_dtype))
+            else:
+                # Check that the types are compatible (allowing for byte order differences)
+                if expected_dtype.kind != actual_dtype.kind:
+                    raise ValueError(
+                        "property %r has incompatible dtype: "
+                        "expected %s, got %s" % (prop.name, expected_dtype, actual_dtype))
 
     def _get_properties(self):
         return self._properties
