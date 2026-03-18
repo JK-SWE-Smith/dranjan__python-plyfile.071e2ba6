@@ -510,20 +510,20 @@ class PlyElement(object):
         known_list_len : dict
         """
         if text:
-            self._read_txt(stream)
-        else:
             list_prop_names = set(p.name for p in self.properties
                                   if isinstance(p, PlyListProperty))
             can_mmap_lists = list_prop_names <= set(known_list_len)
             if mmap and _can_mmap(stream) and can_mmap_lists:
+                # A simple load is impossible.
+                self._read_bin(stream, byte_order)
+            else:
                 # Loading the data is straightforward.  We will memory
                 # map the file in copy-on-write mode.
                 mmap_mode = mmap if isinstance(mmap, str) else 'c'
                 self._read_mmap(stream, byte_order, mmap_mode,
                                 known_list_len)
-            else:
-                # A simple load is impossible.
-                self._read_bin(stream, byte_order)
+        else:
+            self._read_txt(stream)
 
         self._check_sanity()
 
