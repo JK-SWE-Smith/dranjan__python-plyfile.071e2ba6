@@ -708,7 +708,7 @@ class PlyElement(object):
         """
         Determine if a property with the given name exists.
         """
-        return name in self._property_lookup
+        return name in self._properties
 
     def __getitem__(self, key):
         """
