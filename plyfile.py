@@ -322,14 +322,10 @@ class PlyElement(object):
         _check_name(name)
         self._name = str(name)
         self._count = count
-
         self._properties = tuple(properties)
         self._index()
-
-        self.comments = comments
-
-        self._have_list = any(isinstance(p, PlyListProperty)
-                              for p in self.properties)
+        _check_comments(comments)
+        self._comments = list(comments)
 
     @property
     def count(self):
