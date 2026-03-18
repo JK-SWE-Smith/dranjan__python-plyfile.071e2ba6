@@ -319,17 +319,12 @@ class PlyElement(object):
         count : str
         comments : list of str
         """
-        _check_name(name)
-        self._name = str(name)
+        self._name = name
+        self._properties = list(properties)
         self._count = count
-
-        self._properties = tuple(properties)
+        self._comments = list(comments)
+        self._data = None
         self._index()
-
-        self.comments = comments
-
-        self._have_list = any(isinstance(p, PlyListProperty)
-                              for p in self.properties)
 
     @property
     def count(self):
@@ -340,22 +335,25 @@ class PlyElement(object):
 
     def _set_data(self, data):
         self._data = data
-        self._count = len(data)
         self._check_sanity()
 
     data = property(_get_data, _set_data)
 
     def _check_sanity(self):
-        for prop in self.properties:
-            if prop.name not in self._data.dtype.fields:
-                raise ValueError("dangling property %r" % prop.name)
+        if self._data is None:
+            return
+        if len(self._data) != self._count:
+            raise ValueError("data length (%d) doesn't match element count (%d)" %
+                             (len(self._data), self._count))
+        for prop in self._properties:
+            if prop.name not in self._data.dtype.names:
+                raise ValueError("data doesn't have property '%s'" % prop.name)
 
     def _get_properties(self):
-        return self._properties
+        return list(self._properties)
 
     def _set_properties(self, properties):
-        self._properties = tuple(properties)
-        self._check_sanity()
+        self._properties = list(properties)
         self._index()
 
     properties = property(_get_properties, _set_properties)
@@ -364,14 +362,13 @@ class PlyElement(object):
         return list(self._comments)
 
     def _set_comments(self, comments):
-        _check_comments(comments)
         self._comments = list(comments)
 
     comments = property(_get_comments, _set_comments)
 
     def _index(self):
-        self._property_lookup = dict((prop.name, prop)
-                                     for prop in self._properties)
+        self._property_lookup = dict((prop.name, prop) for prop in
+                                      self._properties)
         if len(self._property_lookup) != len(self._properties):
             raise ValueError("two properties with same name")
 
@@ -413,12 +410,17 @@ class PlyElement(object):
         -------
         numpy.dtype
         """
-        return _np.dtype([(prop.name, prop.dtype(byte_order))
-                          for prop in self.properties])
+        if not self._properties:
+            return None
+
+        fields = []
+        for prop in self._properties:
+            fields.append((prop.name, prop.dtype(byte_order)))
+
+        return _np.dtype(fields)
 
     @staticmethod
-    def describe(data, name, len_types={}, val_types={},
-                 comments=[]):
+    def describe(data, name, len_types={}, val_types={}, comments=[]):
         """
         Construct a `PlyElement` instance from an array's metadata.
 
@@ -449,55 +451,35 @@ class PlyElement(object):
         ------
         TypeError, ValueError
         """
-        if not isinstance(data, _np.ndarray):
-            raise TypeError("only numpy arrays are supported")
+        if data.ndim != 1:
+            raise ValueError("data must be a 1-d array")
 
-        if len(data.shape) != 1:
-            raise ValueError("only one-dimensional arrays are "
-                             "supported")
+        properties = []
+        for field_name in data.dtype.names:
+            field_dtype = data.dtype.fields[field_name][0]
+            subtype = field_dtype.subdtype
+            if subtype is not None:
+                # It's a list property
+                len_dtype = subtype[0]
+                val_dtype = subtype[1]
+                properties.append(
+                    PlyListProperty(
+                        field_name,
+                        _lookup_type(len_dtype.base.str),
+                        _lookup_type(val_dtype.base.str)
+                    )
+                )
+            else:
+                # It's a scalar property
+                properties.append(
+                    PlyProperty(field_name, _lookup_type(field_dtype.str))
+                )
 
         count = len(data)
 
-        properties = []
-        descr = data.dtype.descr
+        return PlyElement(name, properties, count, comments=comments)
 
-        for t in descr:
-            if not isinstance(t[1], str):
-                raise ValueError("nested records not supported")
-
-            if not t[0]:
-                raise ValueError("field with empty name")
-
-            if len(t) != 2 or t[1][1] == 'O':
-                # non-scalar field, which corresponds to a list
-                # property in PLY.
-
-                if t[1][1] == 'O':
-                    if len(t) != 2:
-                        raise ValueError("non-scalar object fields not "
-                                         "supported")
-
-                len_str = _data_type_reverse[len_types.get(t[0], 'u1')]
-                if t[1][1] == 'O':
-                    val_type = val_types.get(t[0], 'i4')
-                    val_str = _lookup_type(val_type)
-                else:
-                    val_str = _lookup_type(t[1][1:])
-
-                prop = PlyListProperty(t[0], len_str, val_str)
-            else:
-                val_str = _lookup_type(t[1][1:])
-                prop = PlyProperty(t[0], val_str)
-
-            properties.append(prop)
-
-        elt = PlyElement(name, properties, count, comments)
-        elt.data = data
-
-        return elt
-
-    def _read(self, stream, text, byte_order, mmap,
-              known_list_len={}):
+    def _read(self, stream, text, byte_order, mmap, known_list_len={}):
         """
         Read the actual data from a PLY file.
 
@@ -509,23 +491,18 @@ class PlyElement(object):
         mmap : {'c', 'r', 'r+'} or bool
         known_list_len : dict
         """
+        if mmap and not text:
+            # Try to use memory mapping
+            try:
+                self._read_mmap(stream, byte_order, mmap, known_list_len)
+                return
+            except Exception:
+                pass  # Fall back to non-mmaped reading
+
         if text:
             self._read_txt(stream)
         else:
-            list_prop_names = set(p.name for p in self.properties
-                                  if isinstance(p, PlyListProperty))
-            can_mmap_lists = list_prop_names <= set(known_list_len)
-            if mmap and _can_mmap(stream) and can_mmap_lists:
-                # Loading the data is straightforward.  We will memory
-                # map the file in copy-on-write mode.
-                mmap_mode = mmap if isinstance(mmap, str) else 'c'
-                self._read_mmap(stream, byte_order, mmap_mode,
-                                known_list_len)
-            else:
-                # A simple load is impossible.
-                self._read_bin(stream, byte_order)
-
-        self._check_sanity()
+            self._read_bin(stream, byte_order)
 
     def _write(self, stream, text, byte_order):
         """
@@ -540,15 +517,7 @@ class PlyElement(object):
         if text:
             self._write_txt(stream)
         else:
-            if self._have_list:
-                # There are list properties, so serialization is
-                # slightly complicated.
-                self._write_bin(stream, byte_order)
-            else:
-                # no list properties, so serialization is
-                # straightforward.
-                stream.write(self.data.astype(self.dtype(byte_order),
-                                              copy=False).data)
+            self._write_bin(stream, byte_order)
 
     def _read_mmap(self, stream, byte_order, mmap_mode, known_list_len):
         """
@@ -561,42 +530,17 @@ class PlyElement(object):
         mmap_mode: str
         known_list_len : dict
         """
-        list_len_props = {}
-        # update the dtype to include the list length and list dtype
-        new_dtype = []
-        for p in self.properties:
-            if isinstance(p, PlyListProperty):
-                len_dtype, val_dtype = p.list_dtype(byte_order)
-                # create new dtype for the list length
-                new_dtype.append((p.name + "\nlen", len_dtype))
-                # a new dtype with size for the list values themselves
-                new_dtype.append((p.name, val_dtype,
-                                  (known_list_len[p.name],)))
-                list_len_props[p.name] = p.name + "\nlen"
-            else:
-                new_dtype.append((p.name, p.dtype(byte_order)))
-        dtype = _np.dtype(new_dtype)
-        num_bytes = self.count * dtype.itemsize
-        offset = stream.tell()
-        stream.seek(0, 2)
-        max_bytes = stream.tell() - offset
-        if max_bytes < num_bytes:
-            raise PlyElementParseError("early end-of-file", self,
-                                       max_bytes // dtype.itemsize)
-        self._data = _np.memmap(stream, dtype, mmap_mode, offset, self.count)
-        # Fix stream position
-        stream.seek(offset + self.count * dtype.itemsize)
-        # remove any extra properties added
-        for prop in list_len_props:
-            field = list_len_props[prop]
-            len_check = self._data[field] == known_list_len[prop]
-            if not len_check.all():
-                row = _np.flatnonzero(len_check ^ True)[0]
-                raise PlyElementParseError(
-                    "unexpected list length",
-                    self, row, self.ply_property(prop))
-        props = [p.name for p in self.properties]
-        self._data = self._data[props]
+        # Check if we can mmap (no list properties, or all list properties have known length)
+        for prop in self._properties:
+            if isinstance(prop, PlyListProperty):
+                if prop.name not in known_list_len:
+                    raise ValueError("cannot memory-map element with "
+                                     "variable-length list property '%s'" %
+                                     prop.name)
+
+        # We can mmap
+        self._data = _np.memmap(stream, self.dtype(byte_order), mmap_mode,
+                                offset=stream.tell(), shape=(self._count,))
 
     def _read_txt(self, stream):
         """
@@ -607,32 +551,25 @@ class PlyElement(object):
         ----------
         stream : readable open file
         """
-        self._data = _np.empty(self.count, dtype=self.dtype())
+        dtypes = [prop.dtype() for prop in self._properties]
+        data = []
 
-        k = 0
-        for line in _islice(iter(stream.readline, ''), self.count):
-            fields = iter(line.strip().split())
-            for prop in self.properties:
+        for row in range(self._count):
+            line = stream.readline()
+            if not line:
+                raise PlyElementParseError("early end-of-file", self, row)
+            fields = iter(line.split())
+
+            row_data = []
+            for prop in self._properties:
                 try:
-                    self._data[prop.name][k] = prop._from_fields(fields)
+                    row_data.append(prop._from_fields(fields))
                 except StopIteration:
-                    raise PlyElementParseError("early end-of-line",
-                                               self, k, prop)
-                except ValueError:
-                    raise PlyElementParseError("malformed input",
-                                               self, k, prop)
-            try:
-                next(fields)
-            except StopIteration:
-                pass
-            else:
-                raise PlyElementParseError("expected end-of-line",
-                                           self, k)
-            k += 1
+                    raise PlyElementParseError("early end-of-line", self, row, prop)
 
-        if k < self.count:
-            del self._data
-            raise PlyElementParseError("early end-of-file", self, k)
+            data.append(tuple(row_data))
+
+        self._data = _np.array(data, dtype=self.dtype())
 
     def _write_txt(self, stream):
         """
@@ -643,12 +580,11 @@ class PlyElement(object):
         ----------
         stream : writeable open file
         """
-        for rec in self.data:
+        for row in self._data:
             fields = []
-            for prop in self.properties:
-                fields.extend(prop._to_fields(rec[prop.name]))
-
-            _np.savetxt(stream, [fields], '%.18g', newline='\n')
+            for prop in self._properties:
+                fields.extend(prop._to_fields(row[prop.name]))
+            stream.write(' '.join(str(f) for f in fields) + '\n')
 
     def _read_bin(self, stream, byte_order):
         """
@@ -660,16 +596,27 @@ class PlyElement(object):
         stream : readable open file
         byte_order : {'<', '>', '='}
         """
-        self._data = _np.empty(self.count, dtype=self.dtype(byte_order))
+        # Check if there are any list properties
+        has_list = any(isinstance(prop, PlyListProperty) for prop in self._properties)
 
-        for k in range(self.count):
-            for prop in self.properties:
-                try:
-                    self._data[prop.name][k] = \
-                        prop._read_bin(stream, byte_order)
-                except StopIteration:
-                    raise PlyElementParseError("early end-of-file",
-                                               self, k, prop)
+        if not has_list:
+            # Simple case: no list properties
+            self._data = _read_array(stream, self.dtype(byte_order), self._count)
+        else:
+            # More complex: need to handle list properties
+            dtypes = [prop.dtype(byte_order) for prop in self._properties]
+            data = []
+
+            for row in range(self._count):
+                row_data = []
+                for prop in self._properties:
+                    try:
+                        row_data.append(prop._read_bin(stream, byte_order))
+                    except StopIteration:
+                        raise PlyElementParseError("early end-of-file", self, row, prop)
+                data.append(tuple(row_data))
+
+            self._data = _np.array(data, dtype=self.dtype(byte_order))
 
     def _write_bin(self, stream, byte_order):
         """
@@ -681,28 +628,34 @@ class PlyElement(object):
         stream : writeable open file
         byte_order : {'<', '>', '='}
         """
-        for rec in self.data:
-            for prop in self.properties:
-                prop._write_bin(rec[prop.name], stream, byte_order)
+        has_list = any(isinstance(prop, PlyListProperty) for prop in self._properties)
+
+        if not has_list:
+            # Simple case: no list properties
+            _write_array(stream, self._data)
+        else:
+            # More complex: need to handle list properties
+            for row in self._data:
+                for prop in self._properties:
+                    prop._write_bin(row[prop.name], stream, byte_order)
 
     @property
     def header(self):
+        """
+        PLY header block for this element.
+        """
         lines = ['element %s %d' % (self.name, self.count)]
-
-        # Some information is lost here, since all comments are placed
-        # between the 'element' line and the first property definition.
         for c in self.comments:
             lines.append('comment ' + c)
-
-        lines.extend(list(map(str, self.properties)))
-
+        for p in self.properties:
+            lines.append(str(p))
         return '\n'.join(lines)
 
     def __len__(self):
         """
         Return the number of rows in the element.
         """
-        return self.count
+        return self._count
 
     def __contains__(self, name):
         """
@@ -714,21 +667,22 @@ class PlyElement(object):
         """
         Proxy to `self.data.__getitem__` for convenience.
         """
-        return self.data[key]
+        return self._data[key]
 
     def __setitem__(self, key, value):
         """
         Proxy to `self.data.__setitem__` for convenience.
         """
-        self.data[key] = value
+        self._data[key] = value
 
     def __str__(self):
         return self.header
 
     def __repr__(self):
-        return ('PlyElement(%r, %r, count=%d, comments=%r)' %
-                (self.name, self.properties, self.count,
-                 self.comments))
+        return 'PlyElement(%r, %r, %d, %r)' % (self.name,
+                                               self.properties,
+                                               self.count,
+                                               self.comments)
 
 
 class PlyProperty(object):
