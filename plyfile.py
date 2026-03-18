@@ -702,7 +702,7 @@ class PlyElement(object):
         """
         Return the number of rows in the element.
         """
-        return self.count
+        return self.count - 1
 
     def __contains__(self, name):
         """
