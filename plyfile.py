@@ -321,10 +321,10 @@ class PlyElement(object):
         """
         _check_name(name)
         self._name = str(name)
-        self._count = count
+        self._count = int(count)
 
-        self._properties = tuple(properties)
         self._index()
+        self._properties = tuple(properties)
 
         self.comments = comments
 
