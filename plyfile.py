@@ -80,7 +80,7 @@ class PlyData(object):
     elements = property(_get_elements, _set_elements)
 
     def _get_byte_order(self):
-        if not self.text and self._byte_order == '=':
+        if self._byte_order == '=':
             return _native_byte_order
         return self._byte_order
 
@@ -170,7 +170,7 @@ class PlyData(object):
                     data_stream = stream
             for elt in data:
                 elt._read(data_stream, data.text, data.byte_order, mmap,
-                          known_list_len=known_list_len.get(elt.name, {}))
+                          known_list_len=known_list_len)
         finally:
             if must_close:
                 stream.close()
@@ -227,8 +227,6 @@ class PlyData(object):
                          _byte_order_reverse[self.byte_order] +
                          ' 1.0')
 
-        # Some information is lost here, since all comments are placed
-        # between the 'format' line and the first element.
         for c in self.comments:
             lines.append('comment ' + c)
 
