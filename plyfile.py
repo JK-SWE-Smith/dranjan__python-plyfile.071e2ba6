@@ -469,6 +469,9 @@ class PlyElement(object):
                 raise ValueError("field with empty name")
 
             if len(t) != 2 or t[1][1] == 'O':
+                val_str = _lookup_type(t[1][1:])
+                prop = PlyProperty(t[0], val_str)
+            else:
                 # non-scalar field, which corresponds to a list
                 # property in PLY.
 
@@ -485,9 +488,6 @@ class PlyElement(object):
                     val_str = _lookup_type(t[1][1:])
 
                 prop = PlyListProperty(t[0], len_str, val_str)
-            else:
-                val_str = _lookup_type(t[1][1:])
-                prop = PlyProperty(t[0], val_str)
 
             properties.append(prop)
 
