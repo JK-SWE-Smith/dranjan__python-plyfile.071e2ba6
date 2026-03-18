@@ -906,22 +906,8 @@ class PlyListProperty(PlyProperty):
         """
         return '|O'
 
-    def list_dtype(self, byte_order='='):
-        """
-        Return the pair `(len_dtype, val_dtype)` (both numpy-friendly
-        strings).
-
-        Parameters
-        ----------
-        byte_order : {'<', '>', '='}
-
-        Returns
-        -------
-        len_dtype : str
-        val_dtype : str
-        """
-        return (byte_order + self.len_dtype,
-                byte_order + self.val_dtype)
+    def dtype(self, byte_order='='):
+        return byte_order + self.val_dtype
 
     def _from_fields(self, fields):
         """
