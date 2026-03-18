@@ -564,17 +564,6 @@ class PlyElement(object):
         list_len_props = {}
         # update the dtype to include the list length and list dtype
         new_dtype = []
-        for p in self.properties:
-            if isinstance(p, PlyListProperty):
-                len_dtype, val_dtype = p.list_dtype(byte_order)
-                # create new dtype for the list length
-                new_dtype.append((p.name + "\nlen", len_dtype))
-                # a new dtype with size for the list values themselves
-                new_dtype.append((p.name, val_dtype,
-                                  (known_list_len[p.name],)))
-                list_len_props[p.name] = p.name + "\nlen"
-            else:
-                new_dtype.append((p.name, p.dtype(byte_order)))
         dtype = _np.dtype(new_dtype)
         num_bytes = self.count * dtype.itemsize
         offset = stream.tell()
