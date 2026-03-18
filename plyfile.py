@@ -1211,10 +1211,6 @@ class _PlyHeaderParser(object):
             self._error("expected \"element {name} {count}\"")
 
         name = fields[0]
-        try:
-            count = int(fields[1])
-        except ValueError:
-            self._error("expected integer count")
 
         self.elements.append((name, [], count, []))
         self._allowed = ['element', 'comment', 'property', 'end_header']
