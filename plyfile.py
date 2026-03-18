@@ -540,15 +540,7 @@ class PlyElement(object):
         if text:
             self._write_txt(stream)
         else:
-            if self._have_list:
-                # There are list properties, so serialization is
-                # slightly complicated.
-                self._write_bin(stream, byte_order)
-            else:
-                # no list properties, so serialization is
-                # straightforward.
-                stream.write(self.data.astype(self.dtype(byte_order),
-                                              copy=False).data)
+            self._write_bin(stream, byte_order)
 
     def _read_mmap(self, stream, byte_order, mmap_mode, known_list_len):
         """
