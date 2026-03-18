@@ -1088,20 +1088,12 @@ class PlyHeaderParseError(PlyParseError):
     """
 
     def __init__(self, message, line=None):
-        self.message = message
-        self.line = line
-
-        s = ''
-        if self.line:
-            s += 'line %r: ' % self.line
-        s += self.message
-
-        Exception.__init__(self, s)
+        """TODO: Implement this function"""
+        pass
 
     def __repr__(self):
-        return ('%s(%r, line=%r)' %
-                (self.__class__.__name__,
-                 self.message, self.line))
+        """TODO: Implement this function"""
+        pass
 
 
 class _PlyHeaderParser(object):
