@@ -765,6 +765,7 @@ class PlyProperty(object):
     val_dtype = property(_get_val_dtype, _set_val_dtype)
 
     @property
+    @property
     def name(self):
         return self._name
 
