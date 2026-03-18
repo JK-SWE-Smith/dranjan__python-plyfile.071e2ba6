@@ -561,9 +561,6 @@ class PlyElement(object):
         mmap_mode: str
         known_list_len : dict
         """
-        list_len_props = {}
-        # update the dtype to include the list length and list dtype
-        new_dtype = []
         for p in self.properties:
             if isinstance(p, PlyListProperty):
                 len_dtype, val_dtype = p.list_dtype(byte_order)
@@ -576,7 +573,6 @@ class PlyElement(object):
             else:
                 new_dtype.append((p.name, p.dtype(byte_order)))
         dtype = _np.dtype(new_dtype)
-        num_bytes = self.count * dtype.itemsize
         offset = stream.tell()
         stream.seek(0, 2)
         max_bytes = stream.tell() - offset
@@ -589,7 +585,6 @@ class PlyElement(object):
         # remove any extra properties added
         for prop in list_len_props:
             field = list_len_props[prop]
-            len_check = self._data[field] == known_list_len[prop]
             if not len_check.all():
                 row = _np.flatnonzero(len_check ^ True)[0]
                 raise PlyElementParseError(
