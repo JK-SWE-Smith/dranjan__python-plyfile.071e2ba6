@@ -413,8 +413,8 @@ class PlyElement(object):
         -------
         numpy.dtype
         """
-        return _np.dtype([(prop.name, prop.dtype(byte_order))
-                          for prop in self.properties])
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def describe(data, name, len_types={}, val_types={},
