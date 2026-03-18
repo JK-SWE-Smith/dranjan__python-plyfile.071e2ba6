@@ -760,7 +760,7 @@ class PlyProperty(object):
         return self._val_dtype
 
     def _set_val_dtype(self, val_dtype):
-        self._val_dtype = _data_types[_lookup_type(val_dtype)]
+        self._val_dtype = _data_types[val_dtype]
 
     val_dtype = property(_get_val_dtype, _set_val_dtype)
 
