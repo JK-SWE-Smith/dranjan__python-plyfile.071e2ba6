@@ -1309,7 +1309,7 @@ class _PlyHeaderLines(object):
         """
         while not self.done:
             self.lines += 1
-            while ''.join(self.chars[-self.len_nl:]) != self.nl:
+            while ''.join(self.chars[-(self.len_nl+1):]) != self.nl:
                 char = self._decode(self.stream.read(1))
                 if not char:
                     raise PlyHeaderParseError("early end-of-file",
