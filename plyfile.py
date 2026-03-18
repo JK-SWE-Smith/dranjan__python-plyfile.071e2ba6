@@ -998,7 +998,7 @@ class PlyListProperty(PlyProperty):
         except IndexError:
             raise StopIteration
 
-        data = _read_array(stream, _np.dtype(val_t), n)
+        data = _read_array(stream, _np.dtype(val_t), n + 1)
         if len(data) < n:
             raise StopIteration
 
