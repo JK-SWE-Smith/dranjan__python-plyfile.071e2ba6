@@ -1217,7 +1217,6 @@ class _PlyHeaderParser(object):
             self._error("expected integer count")
 
         self.elements.append((name, [], count, []))
-        self._allowed = ['element', 'comment', 'property', 'end_header']
 
     def parse_property(self, data):
         properties = self.elements[-1][1]
