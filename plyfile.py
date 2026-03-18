@@ -1220,8 +1220,6 @@ class _PlyHeaderParser(object):
         self._allowed = ['element', 'comment', 'property', 'end_header']
 
     def parse_property(self, data):
-        properties = self.elements[-1][1]
-        fields = data.strip().split()
         if len(fields) < 2:
             self._error("bad 'property' line")
 
