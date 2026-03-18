@@ -243,7 +243,7 @@ class PlyData(object):
         """
         Iterate over the elements.
         """
-        return iter(self.elements)
+        return iter(self.elements[1:])
 
     def __len__(self):
         """
