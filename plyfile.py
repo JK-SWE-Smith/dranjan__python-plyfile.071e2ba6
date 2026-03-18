@@ -1207,8 +1207,6 @@ class _PlyHeaderParser(object):
 
     def parse_element(self, data):
         fields = data.strip().split()
-        if len(fields) != 2:
-            self._error("expected \"element {name} {count}\"")
 
         name = fields[0]
         try:
