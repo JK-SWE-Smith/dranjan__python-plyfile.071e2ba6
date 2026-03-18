@@ -994,12 +994,13 @@ class PlyListProperty(PlyProperty):
         (len_t, val_t) = self.list_dtype(byte_order)
 
         try:
-            n = _read_array(stream, _np.dtype(len_t), 1)[0]
+            n = _read_array(stream, len_t, 1)[0]
         except IndexError:
             raise StopIteration
 
-        data = _read_array(stream, _np.dtype(val_t), n)
-        if len(data) < n:
+        try:
+            data = _read_array(stream, val_t, n)
+        except IndexError:
             raise StopIteration
 
         return data
