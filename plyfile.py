@@ -45,8 +45,8 @@ class PlyData(object):
     header : str
     """
 
-    def __init__(self, elements=[], text=False, byte_order='=',
-                 comments=[], obj_info=[]):
+    def __init__(self, elements=[], text=False, byte_order='=', comments=[],
+        obj_info=[]):
         """
         Parameters
         ----------
@@ -63,54 +63,57 @@ class PlyData(object):
             like comments, but will be placed in the header with
             "obj_info ..." instead of "comment ...".
         """
-        self.byte_order = byte_order
+        self._elements = list(elements)
         self.text = text
-
-        self.comments = comments
-        self.obj_info = obj_info
-        self.elements = elements
+        self._byte_order = byte_order
+        self._comments = list(comments)
+        self._obj_info = list(obj_info)
+        self._index()
 
     def _get_elements(self):
+        """TODO: Implement this function"""
         return self._elements
 
     def _set_elements(self, elements):
-        self._elements = tuple(elements)
+        """TODO: Implement this function"""
+        self._elements = list(elements)
         self._index()
 
     elements = property(_get_elements, _set_elements)
 
     def _get_byte_order(self):
-        if not self.text and self._byte_order == '=':
-            return _native_byte_order
+        """TODO: Implement this function"""
         return self._byte_order
 
     def _set_byte_order(self, byte_order):
-        if byte_order not in ['<', '>', '=']:
-            raise ValueError("byte order must be '<', '>', or '='")
-
+        """TODO: Implement this function"""
         self._byte_order = byte_order
 
     byte_order = property(_get_byte_order, _set_byte_order)
 
     def _index(self):
-        self._element_lookup = dict((elt.name, elt) for elt in
-                                    self._elements)
+        """TODO: Implement this function"""
+        self._element_lookup = dict((elt.name, elt) for elt in self._elements)
         if len(self._element_lookup) != len(self._elements):
             raise ValueError("two elements with same name")
 
     def _get_comments(self):
+        """TODO: Implement this function"""
         return list(self._comments)
 
     def _set_comments(self, comments):
+        """TODO: Implement this function"""
         _check_comments(comments)
         self._comments = list(comments)
 
     comments = property(_get_comments, _set_comments)
 
     def _get_obj_info(self):
+        """TODO: Implement this function"""
         return list(self._obj_info)
 
     def _set_obj_info(self, obj_info):
+        """TODO: Implement this function"""
         _check_comments(obj_info)
         self._obj_info = list(obj_info)
 
@@ -118,14 +121,19 @@ class PlyData(object):
 
     @staticmethod
     def _parse_header(stream):
-        parser = _PlyHeaderParser(_PlyHeaderLines(stream))
-        return PlyData(
-            [PlyElement(*e) for e in parser.elements],
-            parser.format == 'ascii',
-            _byte_order_map[parser.format],
-            parser.comments,
-            parser.obj_info
-        )
+        """TODO: Implement this function"""
+        lines = _PlyHeaderLines(stream)
+        parser = _PlyHeaderParser(lines)
+        
+        text = parser.format == 'ascii'
+        byte_order = _byte_order_map[parser.format]
+        
+        elements = []
+        for name, comments, count, properties in parser.elements:
+            elt = PlyElement(name, properties, count, comments)
+            elements.append(elt)
+        
+        return elements, text, byte_order, list(parser.comments), list(parser.obj_info)
 
     @staticmethod
     def read(stream, mmap='c', known_list_len={}):
@@ -154,28 +162,23 @@ class PlyData(object):
             If `stream` is open in text mode but the PLY header
             indicates binary encoding.
         """
-        (must_close, stream) = _open_stream(stream, 'read')
+        """TODO: Implement this function"""
+        must_close, stream = _open_stream(stream, 'read')
         try:
-            data = PlyData._parse_header(stream)
-            if isinstance(stream.read(0), str):
-                if data.text:
-                    data_stream = stream
-                else:
-                    raise ValueError("can't read binary-format PLY "
-                                     "from text stream")
-            else:
-                if data.text:
-                    data_stream = _io.TextIOWrapper(stream, 'ascii')
-                else:
-                    data_stream = stream
-            for elt in data:
-                elt._read(data_stream, data.text, data.byte_order, mmap,
-                          known_list_len=known_list_len.get(elt.name, {}))
+            if hasattr(stream, 'mode') and 'b' not in stream.mode:
+                raise ValueError("stream not opened in binary mode")
+            
+            elements, text, byte_order, comments, obj_info = PlyData._parse_header(stream)
+            
+            result = PlyData(elements, text, byte_order, comments, obj_info)
+            
+            for elt in result:
+                elt._read(stream, text, byte_order, mmap, known_list_len)
+            
+            return result
         finally:
             if must_close:
                 stream.close()
-
-        return data
 
     def write(self, stream):
         """
@@ -191,24 +194,18 @@ class PlyData(object):
             If `stream` is open in text mode and the file to be written
             is binary-format.
         """
-        (must_close, stream) = _open_stream(stream, 'write')
+        """TODO: Implement this function"""
+        must_close, stream = _open_stream(stream, 'write')
         try:
-            try:
-                stream.write(b'')
-                binary_stream = True
-            except TypeError:
-                binary_stream = False
-            if binary_stream:
-                stream.write(self.header.encode('ascii'))
-                stream.write(b'\n')
-            else:
+            if hasattr(stream, 'mode') and 'b' not in stream.mode:
                 if not self.text:
-                    raise ValueError("can't write binary-format PLY to "
-                                     "text stream")
-                stream.write(self.header)
-                stream.write('\n')
-            for elt in self:
-                elt._write(stream, self.text, self.byte_order)
+                    raise ValueError("stream not opened in binary mode")
+            
+            stream.write(self.header.encode('ascii'))
+            stream.write(b'\n')
+            
+            for elt in self._elements:
+                elt._write(stream, self.text, self._byte_order)
         finally:
             if must_close:
                 stream.close()
@@ -218,43 +215,48 @@ class PlyData(object):
         """
         PLY-formatted metadata for the instance.
         """
+        """TODO: Implement this function"""
         lines = ['ply']
-
+        
         if self.text:
-            lines.append('format ascii 1.0')
+            format_str = 'ascii'
         else:
-            lines.append('format ' +
-                         _byte_order_reverse[self.byte_order] +
-                         ' 1.0')
-
-        # Some information is lost here, since all comments are placed
-        # between the 'format' line and the first element.
+            format_str = _byte_order_reverse.get(self._byte_order, 'binary_little_endian')
+        
+        lines.append('format %s 1.0' % format_str)
+        
         for c in self.comments:
             lines.append('comment ' + c)
-
-        for c in self.obj_info:
-            lines.append('obj_info ' + c)
-
-        lines.extend(elt.header for elt in self.elements)
+        
+        for oi in self.obj_info:
+            lines.append('obj_info ' + oi)
+        
+        for elt in self._elements:
+            lines.append(elt.header)
+        
         lines.append('end_header')
+        
         return '\n'.join(lines)
 
     def __iter__(self):
         """
         Iterate over the elements.
         """
-        return iter(self.elements)
+        """TODO: Implement this function"""
+        return iter(self._elements)
 
     def __len__(self):
         """
         Return the number of elements.
         """
-        return len(self.elements)
+        """TODO: Implement this function"""
+        return len(self._elements)
 
     def __contains__(self, name):
         """
         Check if an element with the given name exists.
         """
+        """TODO: Implement this function"""
         return name in self._element_lookup
 
     def __getitem__(self, name):
@@ -274,16 +276,17 @@ class PlyData(object):
         KeyError
             If the element can't be found.
         """
+        """TODO: Implement this function"""
         return self._element_lookup[name]
 
     def __str__(self):
+        """TODO: Implement this function"""
         return self.header
 
     def __repr__(self):
-        return ('PlyData(%r, text=%r, byte_order=%r, '
-                'comments=%r, obj_info=%r)' %
-                (self.elements, self.text, self.byte_order,
-                 self.comments, self.obj_info))
+        """TODO: Implement this function"""
+        return 'PlyData(%r, text=%r, byte_order=%r, comments=%r, obj_info=%r)' % (
+            self._elements, self.text, self._byte_order, self._comments, self._obj_info)
 
 
 class PlyElement(object):
