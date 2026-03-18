@@ -449,8 +449,6 @@ class PlyElement(object):
         ------
         TypeError, ValueError
         """
-        if not isinstance(data, _np.ndarray):
-            raise TypeError("only numpy arrays are supported")
 
         if len(data.shape) != 1:
             raise ValueError("only one-dimensional arrays are "
@@ -462,32 +460,6 @@ class PlyElement(object):
         descr = data.dtype.descr
 
         for t in descr:
-            if not isinstance(t[1], str):
-                raise ValueError("nested records not supported")
-
-            if not t[0]:
-                raise ValueError("field with empty name")
-
-            if len(t) != 2 or t[1][1] == 'O':
-                # non-scalar field, which corresponds to a list
-                # property in PLY.
-
-                if t[1][1] == 'O':
-                    if len(t) != 2:
-                        raise ValueError("non-scalar object fields not "
-                                         "supported")
-
-                len_str = _data_type_reverse[len_types.get(t[0], 'u1')]
-                if t[1][1] == 'O':
-                    val_type = val_types.get(t[0], 'i4')
-                    val_str = _lookup_type(val_type)
-                else:
-                    val_str = _lookup_type(t[1][1:])
-
-                prop = PlyListProperty(t[0], len_str, val_str)
-            else:
-                val_str = _lookup_type(t[1][1:])
-                prop = PlyProperty(t[0], val_str)
 
             properties.append(prop)
 
