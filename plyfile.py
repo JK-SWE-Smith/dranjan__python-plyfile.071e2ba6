@@ -1129,16 +1129,11 @@ class _PlyHeaderParser(object):
         ------
         PlyHeaderParseError
         """
-        self.format = None
+        self.lines = 1
+        self._allowed = ['format']
         self.elements = []
         self.comments = []
         self.obj_info = []
-        self.lines = 1
-        self._allowed = ['format', 'comment', 'obj_info']
-        for line in lines:
-            self.consume(line)
-        if self._allowed:
-            self._error("early end-of-file")
 
     def consume(self, raw_line):
         """
