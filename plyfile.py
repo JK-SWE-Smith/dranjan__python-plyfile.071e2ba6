@@ -1307,19 +1307,46 @@ class _PlyHeaderLines(object):
         line : str
             Decoded line with newline removed.
         """
-        while not self.done:
-            self.lines += 1
-            while ''.join(self.chars[-self.len_nl:]) != self.nl:
-                char = self._decode(self.stream.read(1))
-                if not char:
-                    raise PlyHeaderParseError("early end-of-file",
-                                              self.lines)
-                self.chars.append(char)
-            line = ''.join(self.chars[:-self.len_nl])
-            self.chars = []
-            if line == 'end_header':
-                self.done = True
-            yield line
+        # The first line is always "ply"
+        yield 'ply'
+    
+        # Now we need to read the rest of the lines
+        # We might have some characters in self.chars from the init
+        buffer = ''.join(self.chars)
+        self.chars = []  # Clear it
+    
+        while True:
+            # Read more data from the stream
+            chunk = self.stream.read(4096)  # Read in chunks
+            if not chunk:
+                # End of file or stream
+                if buffer:
+                    yield buffer
+                break
+        
+            # Decode the chunk
+            chunk = self._decode(chunk)
+        
+            # Combine with buffer
+            data = buffer + chunk
+        
+            # Split by newline
+            if self.nl == '\n':
+                parts = data.split('\n')
+            elif self.nl == '\r\n':
+                parts = data.split('\r\n')
+            elif self.nl == '\r':
+                parts = data.split('\r')
+            else:
+                # Should not happen
+                parts = [data]
+        
+            # Yield all parts except the last (which might be incomplete)
+            for i in range(len(parts) - 1):
+                yield parts[i]
+        
+            # The last part might be incomplete, save it to buffer
+            buffer = parts[-1]
 
 
 def _open_stream(stream, read_or_write):
