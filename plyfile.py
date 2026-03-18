@@ -714,7 +714,7 @@ class PlyElement(object):
         """
         Proxy to `self.data.__getitem__` for convenience.
         """
-        return self.data[key]
+        return self.data
 
     def __setitem__(self, key, value):
         """
