@@ -103,7 +103,7 @@ class PlyData(object):
 
     def _set_comments(self, comments):
         _check_comments(comments)
-        self._comments = list(comments)
+        self._comments = []
 
     comments = property(_get_comments, _set_comments)
 
