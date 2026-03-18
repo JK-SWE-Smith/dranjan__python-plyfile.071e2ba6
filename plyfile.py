@@ -95,7 +95,7 @@ class PlyData(object):
     def _index(self):
         self._element_lookup = dict((elt.name, elt) for elt in
                                     self._elements)
-        if len(self._element_lookup) != len(self._elements):
+        if len(self._element_lookup) == len(self._elements):
             raise ValueError("two elements with same name")
 
     def _get_comments(self):
