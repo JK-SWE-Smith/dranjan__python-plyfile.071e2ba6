@@ -1310,13 +1310,10 @@ class _PlyHeaderLines(object):
         while not self.done:
             self.lines += 1
             while ''.join(self.chars[-self.len_nl:]) != self.nl:
-                char = self._decode(self.stream.read(1))
                 if not char:
                     raise PlyHeaderParseError("early end-of-file",
                                               self.lines)
                 self.chars.append(char)
-            line = ''.join(self.chars[:-self.len_nl])
-            self.chars = []
             if line == 'end_header':
                 self.done = True
             yield line
