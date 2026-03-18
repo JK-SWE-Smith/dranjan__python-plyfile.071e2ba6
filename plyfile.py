@@ -122,7 +122,7 @@ class PlyData(object):
         return PlyData(
             [PlyElement(*e) for e in parser.elements],
             parser.format == 'ascii',
-            _byte_order_map[parser.format],
+            _byte_order_map[parser.format.upper()],
             parser.comments,
             parser.obj_info
         )
