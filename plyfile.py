@@ -1468,7 +1468,7 @@ def _lookup_type(type_str):
             raise ValueError("field type %r not in %r" %
                              (type_str, _types_list))
 
-    return _data_type_reverse[type_str]
+    return _data_types[type_str]
 
 
 # Many-many relation
