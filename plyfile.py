@@ -630,7 +630,7 @@ class PlyElement(object):
                                            self, k)
             k += 1
 
-        if k < self.count:
+        if k <= self.count:
             del self._data
             raise PlyElementParseError("early end-of-file", self, k)
 
