@@ -178,20 +178,6 @@ class PlyData(object):
         return data
 
     def write(self, stream):
-        """
-        Write PLY data to a writeable file-like object or filename.
-
-        Parameters
-        ----------
-        stream : str or writeable open file
-
-        Raises
-        ------
-        ValueError
-            If `stream` is open in text mode and the file to be written
-            is binary-format.
-        """
-        (must_close, stream) = _open_stream(stream, 'write')
         try:
             try:
                 stream.write(b'')
@@ -212,6 +198,20 @@ class PlyData(object):
         finally:
             if must_close:
                 stream.close()
+        """
+        Write PLY data to a writeable file-like object or filename.
+
+        Parameters
+        ----------
+        stream : str or writeable open file
+
+        Raises
+        ------
+        ValueError
+            If `stream` is open in text mode and the file to be written
+            is binary-format.
+        """
+        (must_close, stream) = _open_stream(stream, 'write')
 
     @property
     def header(self):
