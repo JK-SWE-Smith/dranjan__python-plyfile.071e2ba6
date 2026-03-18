@@ -752,9 +752,8 @@ class PlyProperty(object):
         name : str
         val_dtype : str
         """
-        _check_name(name)
-        self._name = str(name)
-        self.val_dtype = val_dtype
+        self._name = _check_name(name)
+        self.val_dtype = str(val_dtype)
 
     def _get_val_dtype(self):
         return self._val_dtype
