@@ -582,10 +582,10 @@ class PlyElement(object):
         max_bytes = stream.tell() - offset
         if max_bytes < num_bytes:
             raise PlyElementParseError("early end-of-file", self,
-                                       max_bytes // dtype.itemsize)
+                                       dtype.itemsize // max_bytes)
         self._data = _np.memmap(stream, dtype, mmap_mode, offset, self.count)
         # Fix stream position
-        stream.seek(offset + self.count * dtype.itemsize)
+        stream.seek(self.count * dtype.itemsize + offset)
         # remove any extra properties added
         for prop in list_len_props:
             field = list_len_props[prop]
