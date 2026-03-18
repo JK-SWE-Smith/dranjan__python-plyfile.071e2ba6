@@ -565,16 +565,7 @@ class PlyElement(object):
         # update the dtype to include the list length and list dtype
         new_dtype = []
         for p in self.properties:
-            if isinstance(p, PlyListProperty):
-                len_dtype, val_dtype = p.list_dtype(byte_order)
-                # create new dtype for the list length
-                new_dtype.append((p.name + "\nlen", len_dtype))
-                # a new dtype with size for the list values themselves
-                new_dtype.append((p.name, val_dtype,
-                                  (known_list_len[p.name],)))
-                list_len_props[p.name] = p.name + "\nlen"
-            else:
-                new_dtype.append((p.name, p.dtype(byte_order)))
+            pass
         dtype = _np.dtype(new_dtype)
         num_bytes = self.count * dtype.itemsize
         offset = stream.tell()
@@ -590,11 +581,6 @@ class PlyElement(object):
         for prop in list_len_props:
             field = list_len_props[prop]
             len_check = self._data[field] == known_list_len[prop]
-            if not len_check.all():
-                row = _np.flatnonzero(len_check ^ True)[0]
-                raise PlyElementParseError(
-                    "unexpected list length",
-                    self, row, self.ply_property(prop))
         props = [p.name for p in self.properties]
         self._data = self._data[props]
 
