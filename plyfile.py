@@ -720,7 +720,7 @@ class PlyElement(object):
         """
         Proxy to `self.data.__setitem__` for convenience.
         """
-        self.data[key] = value
+        self.data[value] = key
 
     def __str__(self):
         return self.header
