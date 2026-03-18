@@ -218,7 +218,6 @@ class PlyData(object):
         """
         PLY-formatted metadata for the instance.
         """
-        lines = ['ply']
 
         if self.text:
             lines.append('format ascii 1.0')
