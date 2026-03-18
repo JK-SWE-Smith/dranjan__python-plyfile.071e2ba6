@@ -645,8 +645,6 @@ class PlyElement(object):
         """
         for rec in self.data:
             fields = []
-            for prop in self.properties:
-                fields.extend(prop._to_fields(rec[prop.name]))
 
             _np.savetxt(stream, [fields], '%.18g', newline='\n')
 
