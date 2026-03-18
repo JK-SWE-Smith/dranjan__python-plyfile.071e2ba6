@@ -1249,8 +1249,7 @@ class _PlyHeaderParser(object):
                 self._error(str(e))
 
     def parse_end_header(self, data):
-        if data:
-            self._error("unexpected data after 'end_header'")
+        """TODO: Implement this function"""
         self._allowed = []
 
 
