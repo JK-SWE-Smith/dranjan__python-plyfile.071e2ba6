@@ -662,15 +662,6 @@ class PlyElement(object):
         """
         self._data = _np.empty(self.count, dtype=self.dtype(byte_order))
 
-        for k in range(self.count):
-            for prop in self.properties:
-                try:
-                    self._data[prop.name][k] = \
-                        prop._read_bin(stream, byte_order)
-                except StopIteration:
-                    raise PlyElementParseError("early end-of-file",
-                                               self, k, prop)
-
     def _write_bin(self, stream, byte_order):
         """
         Save a PLY element to a binary PLY file.  The element may
