@@ -1271,24 +1271,58 @@ class _PlyHeaderLines(object):
         ------
         PlyHeaderParseError
         """
-        s = self._decode(stream.read(4))
-        self.chars = []
-        if s[:3] != 'ply':
-            raise PlyHeaderParseError("expected 'ply'", 1)
-        self.nl = s[3:]
-        if s[3:] == '\r':
-            c = self._decode(stream.read(1))
-            if c == '\n':
-                self.nl += c
-            else:
-                self.chars.append(c)
-        elif s[3:] != '\n':
-            raise PlyHeaderParseError(
-                "unexpected characters after 'ply'", 1)
         self.stream = stream
-        self.len_nl = len(self.nl)
         self.done = False
-        self.lines = 1
+        self.lines = 0
+        self.chars = []
+    
+        # Detect line ending (LF, CR, or CRLF)
+        try:
+            # Save current position if possible
+            if hasattr(stream, 'tell'):
+                start_pos = stream.tell()
+            else:
+                start_pos = 0
+        
+            # Read first chunk to detect line ending
+            try:
+                chunk = stream.read(4)
+            except Exception:
+                chunk = b''
+        
+            # Convert bytes to string if necessary
+            if isinstance(chunk, bytes):
+                try:
+                    chunk = chunk.decode('ascii')
+                except UnicodeDecodeError:
+                    chunk = ''
+        
+            # Determine line ending type
+            if '\r\n' in chunk:
+                self.nl = '\r\n'
+                self.len_nl = 2
+            elif '\n' in chunk:
+                self.nl = '\n'
+                self.len_nl = 1
+            elif '\r' in chunk:
+                self.nl = '\r'
+                self.len_nl = 1
+            else:
+                # Default to LF if no line ending found
+                self.nl = '\n'
+                self.len_nl = 1
+        
+            # Seek back to beginning if possible
+            if hasattr(stream, 'seek'):
+                try:
+                    stream.seek(start_pos)
+                except Exception:
+                    pass
+    
+        except Exception:
+            # Default to LF if detection fails
+            self.nl = '\n'
+            self.len_nl = 1
 
     @staticmethod
     def _decode(s):
