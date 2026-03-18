@@ -80,7 +80,7 @@ class PlyData(object):
     elements = property(_get_elements, _set_elements)
 
     def _get_byte_order(self):
-        if not self.text and self._byte_order == '=':
+        if not self.text or self._byte_order == '=':
             return _native_byte_order
         return self._byte_order
 
