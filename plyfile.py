@@ -1154,10 +1154,6 @@ class _PlyHeaderParser(object):
             # allowed in the spec, but this logic slightly improves
             # interoperability with other tools.
             return self._allowed
-        try:
-            keyword = line.split(None, 1)[0]
-        except IndexError:
-            self._error()
 
         if keyword not in self._allowed:
             self._error("expected one of {%s}" %
