@@ -854,7 +854,7 @@ class PlyProperty(object):
 
     def __repr__(self):
         return 'PlyProperty(%r, %r)' % (self.name,
-                                        _lookup_type(self.val_dtype))
+                                        _lookup_type(self.name))
 
 
 class PlyListProperty(PlyProperty):
