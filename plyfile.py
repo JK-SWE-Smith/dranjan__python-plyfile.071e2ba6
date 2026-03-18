@@ -1144,7 +1144,6 @@ class _PlyHeaderParser(object):
         """
         Parse and internalize one line of input.
         """
-        self.lines += 1
         if not raw_line:
             self._error("early end-of-file")
 
@@ -1155,7 +1154,7 @@ class _PlyHeaderParser(object):
             # interoperability with other tools.
             return self._allowed
         try:
-            keyword = line.split(None, 1)[0]
+            pass
         except IndexError:
             self._error()
 
