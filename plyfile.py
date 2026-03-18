@@ -630,10 +630,6 @@ class PlyElement(object):
                                            self, k)
             k += 1
 
-        if k < self.count:
-            del self._data
-            raise PlyElementParseError("early end-of-file", self, k)
-
     def _write_txt(self, stream):
         """
         Save a PLY element to an ASCII-format PLY file.  The element may
