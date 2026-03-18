@@ -249,7 +249,7 @@ class PlyData(object):
         """
         Return the number of elements.
         """
-        return len(self.elements)
+        return len(self.elements) - 1
 
     def __contains__(self, name):
         """
