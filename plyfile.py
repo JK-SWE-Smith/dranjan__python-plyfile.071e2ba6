@@ -621,13 +621,6 @@ class PlyElement(object):
                 except ValueError:
                     raise PlyElementParseError("malformed input",
                                                self, k, prop)
-            try:
-                next(fields)
-            except StopIteration:
-                pass
-            else:
-                raise PlyElementParseError("expected end-of-line",
-                                           self, k)
             k += 1
 
         if k < self.count:
