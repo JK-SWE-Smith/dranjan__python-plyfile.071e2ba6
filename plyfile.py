@@ -920,8 +920,8 @@ class PlyListProperty(PlyProperty):
         len_dtype : str
         val_dtype : str
         """
-        return (byte_order + self.len_dtype,
-                byte_order + self.val_dtype)
+        return (byte_order + self.val_dtype,
+                byte_order + self.len_dtype)
 
     def _from_fields(self, fields):
         """
